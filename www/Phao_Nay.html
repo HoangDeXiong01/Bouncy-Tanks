@@ -1,0 +1,3308 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Pháo Nảy 9×9 • Người vs Bot</title>
+    <style>
+      :root {
+        --bg-outer: #e5e2d8;
+        --wall: #2b3036;
+        --p1: #1d7ff3;
+        --p1-dark: #1256aa;
+        --p1-soft: rgba(29, 127, 243, 0.14);
+        --p2: #ef4444;
+        --panel: #efede6;
+        --panel-border: rgba(43, 48, 54, 0.12);
+        --text: #1f2429;
+        --muted: #646c75;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+        background: var(--bg-outer);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+          sans-serif;
+      }
+      #app {
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
+        position: relative;
+        overflow: hidden;
+      }
+      #topbar {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 6px 10px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--panel-border);
+        z-index: 10;
+      }
+      .top-row-main {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-height: 34px;
+      }
+      .hud-left-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        flex: 1;
+      }
+      .round-badge {
+        background: var(--wall);
+        color: #fff;
+        font-size: clamp(11px, 3vw, 12px);
+        font-weight: 800;
+        padding: 5px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+        letter-spacing: 0.2px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      }
+      .score-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        flex-shrink: 0;
+      }
+      .icon-actions {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        border: 1px solid var(--panel-border);
+        background: #fff;
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        padding: 0;
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+        touch-action: manipulation;
+      }
+      .icon-btn:active {
+        transform: scale(0.92);
+        background: #f0eee7;
+      }
+      .top-row-stats {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .ks-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid var(--panel-border);
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .ks-pill strong {
+        color: var(--text);
+        font-weight: 900;
+      }
+      #game-body {
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        display: grid;
+        overflow: hidden;
+        position: relative;
+      }
+      #arena-wrap {
+        grid-area: arena;
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: var(--bg-outer);
+        padding: 6px;
+      }
+      canvas {
+        display: block;
+        touch-action: none;
+      }
+      .fire-area,
+      .joy-area {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        touch-action: none;
+        background: var(--panel);
+      }
+      #p1-joy {
+        grid-area: p1joy;
+      }
+      #p1-fire {
+        grid-area: p1fire;
+        gap: 10px;
+        padding: 6px 10px;
+      }
+      @media (orientation: portrait) {
+        #game-body {
+          grid-template-areas: "arena arena" "p1joy p1fire";
+          grid-template-rows: 1fr 154px;
+          grid-template-columns: 1fr 1fr;
+        }
+        #p1-fire,
+        #p1-joy {
+          border-top: 1px solid var(--panel-border);
+        }
+      }
+      @media (orientation: landscape) {
+        #topbar {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          padding: 4px 10px;
+          gap: 8px;
+        }
+        .top-row-main {
+          flex: 1;
+          min-height: 30px;
+        }
+        .top-row-stats {
+          order: 2;
+          gap: 6px;
+        }
+        .icon-actions {
+          order: 3;
+        }
+        #game-body {
+          grid-template-areas: "p1joy arena p1fire";
+          grid-template-rows: 1fr;
+          grid-template-columns: clamp(134px, 22vw, 184px) 1fr clamp(134px, 22vw, 184px);
+        }
+        #p1-joy {
+          border-right: 1px solid var(--panel-border);
+        }
+        #p1-fire {
+          flex-direction: column-reverse;
+          border-left: 1px solid var(--panel-border);
+        }
+      }
+      .joy-base {
+        width: 112px;
+        height: 112px;
+        border-radius: 50%;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2.5px solid rgba(29, 127, 243, 0.35);
+        background: radial-gradient(circle, #fff 55%, var(--p1-soft));
+        box-shadow:
+          inset 0 3px 8px rgba(0, 0, 0, 0.07),
+          0 2px 6px rgba(0, 0, 0, 0.05);
+        pointer-events: none;
+      }
+      .joy-ring-inner {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1.5px dashed rgba(43, 48, 54, 0.18);
+        position: absolute;
+      }
+      .joy-knob {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        position: absolute;
+        background: linear-gradient(145deg, #3c99ff, var(--p1-dark));
+        border: 2px solid #fff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+        transition: transform 60ms linear;
+        will-change: transform;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .joy-knob.active {
+        transition: none;
+      }
+      .joy-knob::after {
+        content: "";
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.38);
+      }
+      .joy-hint {
+        position: absolute;
+        bottom: 4px;
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--muted);
+        letter-spacing: 0.2px;
+        pointer-events: none;
+        opacity: 0.78;
+      }
+      .rev-btn {
+        width: 56px;
+        height: 50px;
+        border-radius: 15px;
+        border: 1.5px solid var(--panel-border);
+        background: #fff;
+        color: var(--text);
+        font-weight: 800;
+        font-size: 11px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        box-shadow:
+          0 3px 7px rgba(0, 0, 0, 0.08),
+          inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+        cursor: pointer;
+        touch-action: none;
+        flex-shrink: 0;
+        transition:
+          transform 60ms ease,
+          background-color 80ms ease;
+      }
+      .rev-btn.pressed {
+        transform: scale(0.93);
+        background: var(--p1);
+        color: #fff;
+        border-color: var(--p1-dark);
+      }
+      .fire-btn {
+        width: 98px;
+        height: 98px;
+        border-radius: 50%;
+        border: 4px solid #fff;
+        background: linear-gradient(160deg, #3b9eff, var(--p1-dark));
+        color: #fff;
+        font-weight: 900;
+        font-size: 17px;
+        letter-spacing: 0.5px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        box-shadow:
+          0 6px 14px rgba(0, 0, 0, 0.2),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+        cursor: pointer;
+        touch-action: none;
+        position: relative;
+        flex-shrink: 0;
+        transition:
+          transform 60ms ease,
+          box-shadow 60ms ease,
+          opacity 0.12s ease;
+      }
+      .fire-btn.pressed {
+        transform: scale(0.91);
+        box-shadow:
+          0 2px 6px rgba(0, 0, 0, 0.2),
+          inset 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+      .fire-btn.empty {
+        opacity: 0.68;
+      }
+      .ammo-dots {
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 80px;
+        display: flex;
+        gap: 4px;
+        margin-top: 2px;
+      }
+      .ammo-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.32);
+        transition: background-color 0.12s ease;
+      }
+      .ammo-dot.filled {
+        background: #fff;
+        box-shadow: 0 0 4px rgba(255, 255, 255, 0.85);
+      }
+      @media (max-height: 430px) and (orientation: landscape) {
+        .joy-base {
+          width: 92px;
+          height: 92px;
+        }
+        .joy-knob {
+          width: 40px;
+          height: 40px;
+        }
+        .fire-btn {
+          width: 80px;
+          height: 80px;
+          font-size: 14px;
+        }
+        .rev-btn {
+          width: 52px;
+          height: 38px;
+          font-size: 10px;
+        }
+        .joy-hint {
+          display: none;
+        }
+      }
+      @media (max-height: 670px) and (orientation: portrait) {
+        #game-body {
+          grid-template-rows: 1fr 134px;
+        }
+        .joy-base {
+          width: 96px;
+          height: 96px;
+        }
+        .joy-knob {
+          width: 42px;
+          height: 42px;
+        }
+        .fire-btn {
+          width: 86px;
+          height: 86px;
+          font-size: 15px;
+        }
+        .rev-btn {
+          width: 52px;
+          height: 44px;
+        }
+        .joy-hint {
+          display: none;
+        }
+      }
+      #banner {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) scale(0.92);
+        background: rgba(255, 255, 255, 0.96);
+        border: 2.5px solid var(--wall);
+        border-radius: 18px;
+        padding: 16px 22px;
+        text-align: center;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+        z-index: 30;
+        display: none;
+        min-width: 230px;
+        max-width: 90%;
+        pointer-events: auto;
+      }
+      #banner.show {
+        display: block;
+        animation: popIn 0.18s ease-out forwards;
+      }
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.84);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1);
+        }
+      }
+      #banner-title {
+        font-size: 22px;
+        font-weight: 900;
+        margin: 0 0 6px;
+      }
+      #banner-sub {
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+        margin: 0 0 12px;
+        line-height: 1.45;
+      }
+      .banner-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+      }
+      #kill-timer {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(31, 36, 41, 0.9);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 5px 12px;
+        border-radius: 999px;
+        display: none;
+        z-index: 20;
+        pointer-events: none;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      }
+      #kill-timer.show {
+        display: block;
+      }
+      #menu-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(25, 29, 34, 0.62);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+        padding: 16px;
+      }
+      #menu-overlay.hidden {
+        display: none;
+      }
+      .menu-card {
+        width: 100%;
+        max-width: 380px;
+        max-height: 92dvh;
+        overflow-y: auto;
+        background: #f8f7f2;
+        border: 2.5px solid var(--wall);
+        border-radius: 22px;
+        padding: 20px 18px 18px;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+        text-align: center;
+      }
+      .menu-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 27px;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        margin-bottom: 4px;
+      }
+      .menu-logo .t1 {
+        color: var(--p1);
+      }
+      .menu-logo .t2 {
+        color: var(--p2);
+      }
+      .menu-desc {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 14px;
+        font-weight: 600;
+      }
+      .opt-group {
+        margin-bottom: 13px;
+        text-align: left;
+      }
+      .opt-label {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 6px 2px;
+        letter-spacing: 0.4px;
+      }
+      .seg-row {
+        display: flex;
+        gap: 6px;
+      }
+      .seg-btn {
+        flex: 1;
+        padding: 10px 8px;
+        border-radius: 12px;
+        border: 2px solid var(--panel-border);
+        background: #fff;
+        font-weight: 800;
+        font-size: 13px;
+        color: var(--text);
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .seg-btn.active {
+        border-color: var(--wall);
+        background: var(--wall);
+        color: #fff;
+      }
+      .primary-btn {
+        width: 100%;
+        padding: 13px 16px;
+        border-radius: 14px;
+        border: none;
+        background: linear-gradient(135deg, var(--p1), #0f62c7);
+        color: #fff;
+        font-weight: 900;
+        font-size: 16px;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        box-shadow: 0 6px 14px rgba(29, 127, 243, 0.32);
+        margin-top: 4px;
+        touch-action: manipulation;
+      }
+      .primary-btn:active {
+        transform: scale(0.97);
+      }
+      .secondary-btn {
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1.5px solid var(--panel-border);
+        background: #fff;
+        color: var(--text);
+        font-weight: 800;
+        font-size: 13px;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .secondary-btn:active {
+        transform: scale(0.95);
+      }
+      .rules-box {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid var(--panel-border);
+        text-align: left;
+        font-size: 12px;
+        line-height: 1.48;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .rules-box strong {
+        color: var(--text);
+      }
+      #app.bvb #game-body {
+        grid-template-areas: "arena";
+        grid-template-rows: 1fr;
+        grid-template-columns: 1fr;
+      }
+      #app.bvb .fire-area,
+      #app.bvb .joy-area {
+        display: none;
+      }
+      #cheat-panel {
+        position: fixed;
+        top: 52px;
+        right: 8px;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 12px;
+        background: #fff;
+        color: #1f2429;
+        font-size: 14px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      }
+      #app.bvb #btn-cheat,
+      #app.bvb #cheat-panel,
+      #cheat-panel[hidden] {
+        display: none;
+      }
+      #lab {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(25, 29, 34, 0.8);
+        touch-action: pan-y;
+      }
+      #lab.hidden {
+        display: none;
+      }
+      .lab-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 12px;
+        margin-bottom: 6px;
+        background: #fff;
+        border-radius: 10px;
+        font-weight: 800;
+        font-size: 13px;
+      }
+      #lab .menu-card {
+        overflow-y: auto;
+        touch-action: pan-y;
+      }
+      .lab-row small {
+        color: var(--muted);
+      }
+      .lab-drop {
+        display: block;
+        margin-top: 10px;
+        padding: 18px;
+        border: 2px dashed var(--wall);
+        border-radius: 14px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      #slots select {
+        width: 100%;
+        padding: 9px;
+        border-radius: 10px;
+        border: 2px solid var(--panel-border);
+        background: #fff;
+        color: var(--text);
+        font-weight: 800;
+      }
+      button[data-lang].active {
+        outline: 3px solid #1d7ff3;
+      }
+      #hud-time[hidden] {
+        display: none;
+      }
+      #hud-time {
+        margin-left: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="cheat-panel" hidden>
+        <strong>Cheat</strong> <small>⏸ Game đang tạm dừng</small> <label><input type="checkbox" data-cheat="god" /> Bất tử</label>
+        <label><input type="checkbox" data-cheat="ammo" /> Đạn vô hạn</label>
+        <label><input type="checkbox" data-cheat="freeze" /> Đóng băng Bot</label>
+        <label><input type="checkbox" data-cheat="noFire" /> Bot không bắn</label>
+        <label><input type="checkbox" data-cheat="lines" /> Hiện đường đạn</label>
+        <label><input type="checkbox" data-cheat="slow" /> Quay chậm 50%</label>
+        <button class="secondary-btn" id="cheat-kill" type="button">Hạ Bot ngay</button>
+      </div>
+      <header id="topbar">
+        <div class="top-row-main">
+          <div class="hud-left-group"><span class="round-badge" id="hud-round">Ván 1/5</span><span class="round-badge" id="hud-time" hidden></span></div>
+          <div class="icon-actions">
+            <button
+              class="icon-btn"
+              id="btn-speed"
+              title="Tua nhanh"
+              aria-label="Tốc độ phát"
+              style="display: none"
+            >
+              1×
+            </button>
+            <button class="icon-btn" id="btn-mute" title="Âm thanh" aria-label="Bật tắt âm thanh">
+              🔊
+            </button>
+            <button class="icon-btn" id="btn-cheat" title="Cheat" aria-label="Menu cheat">
+              🛠
+            </button>
+            <button class="icon-btn" id="btn-menu" title="Menu" aria-label="Menu">☰</button>
+          </div>
+        </div>
+        <div
+          class="top-row-stats"
+          id="scoreboard"
+          style="flex-wrap: wrap; justify-content: center"
+        ></div>
+      </header>
+      <div id="game-body">
+        <div id="arena-wrap">
+          <canvas id="game"></canvas>
+          <div id="kill-timer"></div>
+          <div id="banner">
+            <h2 id="banner-title"></h2>
+            <p id="banner-sub"></p>
+            <div class="banner-actions">
+              <button class="secondary-btn" id="banner-menu" type="button">Menu</button>
+              <button
+                class="primary-btn"
+                style="margin: 0; width: auto; padding: 10px 18px; font-size: 14px"
+                id="banner-next"
+                type="button"
+              >
+                Ván tiếp
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="p1-joy" class="joy-area">
+          <div class="joy-base" id="joy-base">
+            <div class="joy-ring-inner"></div>
+            <div class="joy-knob" id="joy-knob"></div>
+          </div>
+          <div class="joy-hint">Trong: Xoay • Ngoài: Chạy</div>
+        </div>
+        <div id="p1-fire" class="fire-area">
+          <button class="rev-btn" id="btn-rev" type="button" aria-label="Lùi xe">
+            <span style="font-size: 14px; line-height: 1">▼</span> <span>LÙI</span>
+          </button>
+          <button class="fire-btn" id="fire-btn" type="button" aria-label="Bắn">
+            <span>BẮN</span>
+            <div class="ammo-dots" id="ammo-dots"></div>
+          </button>
+        </div>
+      </div>
+      <div id="lab" class="hidden">
+        <div class="menu-card">
+          <h2 style="margin: 0 0 12px; font-size: 20px">Kho Bot</h2>
+          <div id="lab-list"></div>
+          <button class="secondary-btn" id="lab-guide" type="button" style="width: 100%">
+            Tải Guide viết Bot
+          </button>
+          <label class="lab-drop"
+            >Chọn file Bot (.js) <input type="file" id="lab-file" accept=".js" hidden
+          /></label>
+          <div class="rules-box" id="lab-status">Chưa chọn file.</div>
+          <div class="rules-box">
+            File cần gọi <strong>PhaoNay.registerBot(id, { name, create })</strong>.<br /><strong
+              >Cảnh báo:</strong
+            >
+            file Bot chạy với toàn quyền trên trang này (có thể gian lận hoặc làm việc xấu). Chỉ
+            nhập file bạn tin tưởng.
+          </div>
+          <button
+            class="secondary-btn"
+            id="lab-back"
+            type="button"
+            style="width: 100%; margin-top: 10px"
+          >
+            Quay lại
+          </button>
+        </div>
+      </div>
+      <div id="menu-overlay">
+        <div class="menu-card">
+          <div class="menu-logo">
+            <span class="t1">PHÁO</span> <span>💥</span> <span class="t2">NẢY</span>
+          </div>
+          <div class="menu-desc">Đạn nảy tường kịch tính • Tối ưu cho điện thoại</div>
+          <div class="opt-group">
+            <div class="opt-label">Language / Ngôn ngữ</div>
+          <div style="display: flex; gap: 8px; justify-content: center">
+            <button class="secondary-btn" data-lang="en" type="button">English</button>
+            <button class="secondary-btn" data-lang="vi" type="button">Tiếng Việt</button>
+          </div>
+          <div class="opt-label">Chế độ</div>
+            <div class="seg-row" id="mode-group">
+              <button class="seg-btn" data-mode="bvb" type="button">Bot vs Bot</button>
+              <button class="seg-btn" data-mode="pvb" type="button">Người vs Bot</button>
+            </div>
+          </div>
+          <div class="opt-group">
+            <div class="opt-label">Bot tham chiến (tối đa 4)</div>
+            <div id="slots" style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px"></div>
+            <button
+              class="secondary-btn"
+              id="btn-lab"
+              type="button"
+              style="width: 100%; margin-top: 6px"
+            >
+              Kho Bot / Nhập từ file
+            </button>
+          </div>
+          <div class="opt-group">
+            <div class="opt-label">Số ván đấu</div>
+            <div class="seg-row" id="goal-group">
+              <button class="seg-btn active" data-rounds="5" type="button">5 ván</button>
+              <button class="seg-btn" data-rounds="10" type="button">10 ván</button>
+              <button class="seg-btn" data-rounds="0" type="button">Vô tận</button>
+            </div>
+          </div>
+          <button class="primary-btn" id="btn-start" type="button">BẮT ĐẦU CHƠI</button>
+          <button
+            class="secondary-btn"
+            id="btn-resume"
+            type="button"
+            style="width: 100%; margin-top: 8px; display: none"
+          >
+            TIẾP TỤC TRẬN HIỆN TẠI
+          </button>
+          <div style="display: flex; gap: 6px; margin-top: 8px">
+            <button class="secondary-btn" id="btn-log" type="button" style="flex: 1">
+              Tải log trận
+            </button>
+            <label class="secondary-btn" style="flex: 1"
+              >Phát lại log<input type="file" id="log-file" accept=".json" hidden
+            /></label>
+          </div>
+          <div id="log-status" style="font-size: 12px; margin-top: 4px"></div>
+          <div class="rules-box">
+            <strong>Luật chơi:</strong> Mê cung <strong>9×9</strong> không vật phẩm. Mỗi xe có tối
+            đa <strong>10 viên đạn</strong> nảy tường, bắn trúng chính mình sẽ bị tính
+            <strong>Tự sát</strong>!
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="text/markdown" id="bot-guide">
+# Hướng dẫn viết Bot Pháo Nảy
+
+## 0. Yêu cầu: viết Bot thật mạnh
+Đối thủ là một Bot khác cực mạnh, không phải người: nó né theo đường tối ưu, ngắm chính xác, phản ứng ngay trong 1/60 s và không có tâm lý để lừa. Đừng viết Bot đơn giản.
+- Không tự sát: đạn sống 10 s và nảy tường, phải tính quỹ đạo mọi viên, kể cả của mình.
+- Né đạn: tìm đường an toàn theo thời gian cho nhiều viên cùng lúc.
+- Tấn công: giả định địch luôn chọn đường thoát tốt nhất; ưu tiên phát bắn khóa nhiều đường thoát, phối hợp nhiều viên.
+- Quản lý đạn: bắn hết 10 viên phải chờ 3 s, đừng để trống băng khi địch còn đạn.
+- Thắng trước khi hết 90 s.
+
+## 1. Khung file (.js, không kèm thẻ <script>)
+```js
+PhaoNay.registerBot("id_rieng_cua_ban", {
+  name: "Tên hiển thị",
+  create(api) {            // gọi đầu mỗi ván, mỗi xe một lần
+    // biến nhớ của Bot đặt ở đây
+    return {
+      update(view, dt) {   // gọi mỗi khung hình, dt = 1/60 giây
+        return { moveX: 0, moveY: 0, reverse: false, fire: false };
+      }
+    };
+  }
+});
+```
+Vào menu > Kho Bot > Chọn file, rồi chọn Bot ở 4 ô. Bot đã nhập mất khi tải lại trang. Nhập lại cùng id sẽ thay bản cũ.
+
+## 2. Lệnh trả về
+- `moveX`, `moveY` (-1..1): hướng muốn đi. Độ lớn <= 0.14: đứng yên. Trên 0.14 và dưới 0.34: chỉ xoay. Từ 0.34: xoay và chạy.
+- Hướng muốn đi lệch quá 97 độ so với thân xe thì xe chạy lùi trong lúc xoay.
+- `reverse: true`: lùi theo thân xe (vẫn xoay theo moveX, moveY nếu có).
+- `fire: true`: bắn theo góc thân xe, SAU khi đã di chuyển trong khung hình đó.
+
+## 3. Dữ liệu nhận vào (`view`)
+- `me`, `enemy` (địch gần nhất theo đường mê cung, có thể `alive: false`), `enemies` (địch còn sống).
+- Mỗi xe: `id, x, y, vx, vy, angle, r, alive, ammo, canFire`.
+- `time` (giây từ đầu ván), `timeLeft` (còn lại trước khi xử hòa, `null` nếu không giới hạn), `endsIn` (sau khi phân thắng bại, còn bao lâu hết ván), `startLock`, `scores`.
+- Mỗi xe còn có `cooldown` (giây còn lại trước phát bắn kế) và `reload` (giây còn lại để nạp đạn).
+- `bullets`: `x, y, vx, vy, r, life, grace, mine, owner`.
+- Toạ độ tính bằng pixel, y hướng xuống. Góc tính bằng radian, 0 là sang phải. Mỗi ô luôn là 50 đơn vị, không phụ thuộc màn hình.
+
+## 4. API
+- `gridSize, maxAmmo, bulletLife, cellSize`
+- `cellOf(p)` → `[hàng, cột]`
+- `neighbors(r, c)` → các ô kề đi được `[[r, c], ...]`
+- `distanceMap(r, c)` → `dist[hàng][cột]`, số bước tới ô (r, c)
+- `muzzle({x, y, r, angle})` → viên đạn nếu bắn từ tư thế đó
+- `traceBullet(bullet, giây, step)` → `[{x, y}]`, phần tử k ứng với k*step giây, có tính nảy; mỗi điểm thêm `vx, vy, bounces`
+- `predictTank(pose, lệnh, sốBước, step)` → vị trí dự đoán `{x, y, angle}`, dài sốBước + 1
+- `raycast(a, b, bánKính)` → `null` hoặc `{t, x, y, nx, ny}` tại chỗ chạm tường đầu tiên
+- `hasLineOfSight(a, b, bánKính)` → `true` nếu không bị tường chắn
+- `walls()` → các khối tường `{x1, y1, x2, y2}`
+- `hitRadius(bánKínhXe, bánKínhĐạn)` → khoảng cách tính là trúng
+- `segmentHits(a, b, p, R)` → đoạn ab có cách p không quá R
+
+## 5. Thông số và luật
+- Mê cung 9×9. Bán kính xe 0.22 ô. Tiến và lùi 2.19 ô/s. Xoay 4.19 rad/s.
+- Đạn 3.42 ô/s, sống 10 s, nảy tường. Bắn hết 10 viên thì nạp lại 3 s, hai lần bắn cách nhau 0.17 s.
+- Đạn của mình trúng mình được (miễn trong 0.09 s đầu) và tính là tự sát.
+- Đầu ván 0.22 s chưa bắn được. Còn một xe (hoặc không còn) thì sau 1.65 s kết thúc ván; xe còn sống được 1 điểm.
+- Khi không còn người chơi sống (hoặc Bot vs Bot), ván quá 90 s tính hòa.
+
+## Kết quả ván (không bắt buộc)
+Thêm `end({ me, winner, won, deaths })` cạnh `update` để nhận kết quả; `deaths` là `[{id, by}]`. Muốn nhớ qua nhiều ván, khai báo biến bên ngoài `create`.
+Mọi Bot trong một nhịp đều thấy cùng một trạng thái.
+
+## 6. Gỡ lỗi
+Bot ném lỗi thì đứng yên đến hết ván, thông báo lỗi hiện trong Kho Bot. Vòng lặp vô tận sẽ làm treo cả game.
+</script>
+    <script type="text/markdown" id="bot-guide-en">
+# Bouncy Tanks bot guide
+
+## 0. Requirement: write a very strong bot
+The opponent is another extremely strong bot, not a person: it dodges along optimal paths, aims precisely, reacts within 1/60 s and has no psychology to exploit. Do not write a simple bot.
+- Never self-destruct: bullets live 10 s and bounce, so track every trajectory, your own included.
+- Dodge: search for paths that stay safe over time against many bullets at once.
+- Attack: assume the enemy always takes its best escape; prefer shots that close the most escapes and combine several bullets.
+- Manage ammo: after 10 shots you wait 3 s, so do not run dry while the enemy still has bullets.
+- Win before the 90 s limit.
+
+## 1. File skeleton (.js, without <script> tags)
+```js
+PhaoNay.registerBot("your_unique_id", {
+  name: "Display name",
+  create(api) {            // called at the start of each round, once per tank
+    // keep the bot's memory here
+    return {
+      update(view, dt) {   // called every frame, dt = 1/60 s
+        return { moveX: 0, moveY: 0, reverse: false, fire: false };
+      }
+    };
+  }
+});
+```
+Menu > Bot library > Choose file, then pick the bot in one of the 4 slots. Imported bots are lost on reload. Re-importing the same id replaces the old one.
+
+## 2. Return values
+- `moveX`, `moveY` (-1..1): desired direction. Magnitude <= 0.14: stand still. Above 0.14 and below 0.34: turn only. From 0.34: turn and drive.
+- If the direction is more than 97 degrees off the hull, the tank backs up while turning.
+- `reverse: true`: back up along the hull (still turns toward moveX, moveY if given).
+- `fire: true`: shoot along the hull angle, AFTER this frame's movement.
+
+## 3. Input (`view`)
+- `me`, `enemy` (nearest by maze path, may be `alive: false`), `enemies` (living).
+- Each tank: `id, x, y, vx, vy, angle, r, alive, ammo, canFire, cooldown` (seconds until the next shot), `reload` (seconds left to refill).
+- `time` (seconds since round start), `timeLeft` (until a forced draw, `null` if unlimited), `endsIn` (time left once decided), `startLock`, `scores`.
+- `bullets`: `x, y, vx, vy, r, life, grace, mine, owner`.
+- Coordinates are pixels, y points down. Angles are radians, 0 is right. A cell is always 50 units.
+
+## 4. API
+- `gridSize, maxAmmo, bulletLife, cellSize`
+- `cellOf(p)` → `[row, col]`
+- `neighbors(r, c)` → reachable adjacent cells `[[r, c], ...]`
+- `distanceMap(r, c)` → `dist[row][col]`, steps to cell (r, c)
+- `muzzle({x, y, r, angle})` → the bullet fired from that pose
+- `traceBullet(bullet, seconds, step)` → `[{x, y, vx, vy, bounces}]`, item k is at k*step seconds
+- `predictTank(pose, command, steps, step)` → `{x, y, angle}` list of length steps + 1
+- `raycast(a, b, radius)` → `null` or `{t, x, y, nx, ny}` at the first wall hit
+- `hasLineOfSight(a, b, radius)` → `true` if no wall blocks
+- `walls()` → wall boxes `{x1, y1, x2, y2}`
+- `hitRadius(tankRadius, bulletRadius)` → distance that counts as a hit
+- `segmentHits(a, b, p, R)` → whether segment ab passes within R of p
+
+## 5. Numbers and rules
+- 9×9 maze. Tank radius 0.22 cell. Forward and reverse 2.19 cells/s. Turning 4.19 rad/s.
+- Bullets: 3.42 cells/s, live 10 s, bounce. After 10 shots, 3 s reload; 0.17 s between shots.
+- Your own bullets can hit you (immune for the first 0.09 s); it counts as suicide.
+- No firing for the first 0.22 s. With one tank or none left, the round ends after 1.65 s; a survivor scores 1.
+- With no living human (or Bot vs Bot), a round over 90 s is a draw.
+
+## Round result (optional)
+Add `end({ me, winner, won, deaths })` next to `update`; `deaths` is `[{id, by}]`. To remember across rounds, declare variables outside `create`.
+All bots see the same state within a tick.
+
+## 6. Debugging
+A bot that throws stands still for the round and the error shows in the Bot library. An infinite loop freezes the game.
+</script>
+    <script>
+// Language switch (Vietnamese / English). The game writes Vietnamese; this layer translates the DOM.
+(() => {
+  const NAMES = { "Bạn": "You", "Xanh": "Blue" };
+  const DICT = {
+    "Pháo Nảy 9×9 • Người vs Bot": "Bouncy Tanks 9×9 • Player vs Bot",
+    "⏸ Game đang tạm dừng": "⏸ Game paused", "Bất tử": "God mode", "Đạn vô hạn": "Infinite ammo",
+    "Đóng băng Bot": "Freeze bots", "Bot không bắn": "Bots hold fire", "Hiện đường đạn": "Show bullet paths",
+    "Quay chậm 50%": "50% slow motion", "Hạ Bot ngay": "Kill bots now", "Tốc độ phát": "Playback speed",
+    "Âm thanh": "Sound", "Bật tắt âm thanh": "Toggle sound", "Trong: Xoay • Ngoài: Chạy": "Inner: Turn • Outer: Drive",
+    "Lùi xe": "Reverse", "LÙI": "REV", "Bắn": "Fire", "BẮN": "FIRE",
+    "Tải Guide viết Bot": "Download bot guide", "Chọn file Bot (.js)": "Choose bot file (.js)",
+    "Chưa chọn file.": "No file selected.", "File cần gọi": "The file must call", "Cảnh báo:": "Warning:",
+    "file Bot chạy với toàn quyền trên trang này (có thể gian lận hoặc làm việc xấu). Chỉ nhập file bạn tin tưởng.": "bot files run with full access to this page (they could cheat or do harm). Only import files you trust.",
+    "Quay lại": "Back", "PHÁO": "BOUNCY", "NẢY": "TANKS",
+    "Đạn nảy tường kịch tính • Tối ưu cho điện thoại": "Ricochet battles • Optimized for phones",
+    "Chế độ": "Mode", "Người vs Bot": "Player vs Bot", "Bot đấu Bot": "Bot vs Bot",
+    "Bot tham chiến (tối đa 4)": "Competing bots (max 4)", "Đối thủ (1v1)": "Opponent (1v1)",
+    "Kho Bot / Nhập từ file": "Bot library / Import", "Số ván đấu": "Rounds", "5 ván": "5 rounds",
+    "10 ván": "10 rounds", "Vô tận": "Endless", "BẮT ĐẦU CHƠI": "START GAME",
+    "TIẾP TỤC TRẬN HIỆN TẠI": "RESUME MATCH", "Tải log trận": "Download match log", "Phát lại log": "Replay log",
+    "Luật chơi:": "Rules:", "Mê cung": "A", "không vật phẩm. Mỗi xe có tối đa": "maze, no items. Each tank has up to",
+    "10 viên đạn": "10 bullets", "nảy tường, bắn trúng chính mình sẽ bị tính": "that bounce off walls; hitting yourself counts as",
+    "Tự sát": "Suicide", "Đang tính trước ván…": "Precomputing round…", "Xóa": "Delete", "Xóa thật?": "Really delete?",
+    "Có sẵn": "Built-in", "PHÁT LẠI BỊ LỆCH": "REPLAY OUT OF SYNC", "Hết lệnh trước khi ván kết thúc": "Inputs ran out before the round ended",
+    "Xem lại": "Watch again", "CÙNG NỔ!!": "DOUBLE KO!!", "Chơi lại": "Play again", "HÒA CHUNG CUỘC! 🤝": "MATCH DRAW! 🤝",
+    "HÒA VÁN! 🤝": "ROUND DRAW! 🤝", "CHƠI LẠI TỪ ĐẦU": "RESTART",
+    "Phát lại bị lệch: mã nguồn khác với lúc ghi.": "Replay out of sync: the code differs from the recording.",
+    "File quá lớn (tối đa 500 KB)": "File too large (max 500 KB)", "File không gọi PhaoNay.registerBot": "File does not call PhaoNay.registerBot",
+    "id chỉ gồm chữ không dấu, số, _ hoặc -": "id may only use unaccented letters, digits, _ or -",
+    "Thiếu name hoặc create": "Missing name or create",
+    "Chưa có ván nào đã xong để ghi (ván dùng cheat bị bỏ qua).": "No finished round to save (cheated rounds are skipped).",
+    "Không phải log Pháo Nảy": "Not a Bouncy Tanks log", "Log khác phiên bản mã nguồn": "Log is from a different code version",
+    "File log bị hỏng hoặc thiếu dữ liệu": "Log file is corrupt or incomplete",
+  };
+  const name = (n) => n.replace(/^(Bạn|Xanh)(?= \d+$|$)/, (m) => NAMES[m]);
+  const RULES = [
+    [/^Đang tính trước ván… (\d+)s trận đấu$/, (a) => `Precomputing round… ${a}s of play`],
+    [/^Ván tiếp( \(\d+\))?$/, (a = "") => `Next round${a}`],
+    [/^Ván (\S+)$/, (a) => `Round ${a}`],
+    [/^(.+) tự sát!$/, (a) => `${name(a)} self-destructed!`],
+    [/^(.+) hạ (.+)$/, (a, b) => `${name(a)} took out ${name(b)}`],
+    [/^(.+) VÔ ĐỊCH! 🏆$/, (a) => a === "Bạn" ? "You ARE CHAMPION! 🏆" : `${name(a)} IS CHAMPION! 🏆`],
+    [/^(.+) THẮNG! 🎉$/, (a) => a === "Bạn" ? "You WIN! 🎉" : `${name(a)} WINS! 🎉`],
+    [/^Ô (\d+): trống$/, (a) => `Slot ${a}: empty`],
+    [/^Lỗi ở (.+?): (.*)$/, (a, b) => `Error in ${name(a)}: ${tr(b)}`],
+    [/^id "(.+)" trùng Bot có sẵn$/, (a) => `id "${a}" clashes with a built-in bot`],
+    [/^Đã nhập: (.+)\. Chọn ở menu rồi bắt đầu trận mới\.$/, (a) => `Imported: ${a}. Pick it in the menu and start a new match.`],
+    [/^Không nhập được "(.+?)": (.*)$/, (a, b) => `Could not import "${a}": ${tr(b)}`],
+    [/^Không phát được: (.*)$/, (a) => `Cannot replay: ${tr(a)}`],
+  ];
+  function tr(text) {
+    const key = text.trim().replace(/\s+/g, " ");
+    const scored = key.replace(/(Bạn|Xanh)(?=( \d+)?:)/g, (m) => NAMES[m]);
+    let out = DICT[key] ?? (name(scored) !== key ? name(scored) : null);
+    for (const [re, fn] of RULES) {
+      const m = out === null && key.match(re);
+      if (m) out = fn(...m.slice(1));
+    }
+    return out === null ? text : text.match(/^\s*/)[0] + out + text.match(/\s*$/)[0];
+  }
+  let lang = "en"; // default language
+  try { lang = localStorage.getItem("phaonay-lang") || "en"; } catch {}
+  const memo = new WeakMap(); // node -> original and translated text
+  function swap(node, key, value, write) {
+    const all = memo.get(node) || {};
+    const vi = all[key] && value === all[key].en ? all[key].vi : value;
+    all[key] = { vi, en: tr(vi) };
+    memo.set(node, all);
+    const next = lang === "en" ? all[key].en : vi;
+    if (next !== value) write(next);
+  }
+  function walk(node) {
+    // never translate code: the parser adds script text while we are already observing
+    if (/^(SCRIPT|STYLE)$/.test(node.parentNode?.tagName)) return;
+    if (node.nodeType === 3) return swap(node, "text", node.nodeValue, (v) => (node.nodeValue = v));
+    if (node.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(node.tagName)) return;
+    for (const a of ["title", "aria-label"])
+      if (node.hasAttribute(a)) swap(node, a, node.getAttribute(a), (v) => node.setAttribute(a, v));
+    node.childNodes.forEach(walk);
+  }
+  function setLang(next) {
+    lang = next;
+    try { localStorage.setItem("phaonay-lang", lang); } catch {}
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+    walk(document.querySelector("title"));
+    walk(document.body);
+  }
+  window.i18n = { t: (s) => (lang === "en" ? tr(s) : s), get lang() { return lang; } };
+  document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  new MutationObserver((list) => list.forEach((m) => {
+    if (m.type === "childList") m.addedNodes.forEach(walk);
+    else walk(m.target);
+  })).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label"] });
+  setLang(lang);
+})();
+</script>
+    <script data-game>
+      (() => {
+        "use strict";
+        // ===== GAME ENGINE =====
+        // Variable names are minified; the comments below explain their roles.
+        // First: grab the UI elements (canvas, HUD, banner, menu, controls).
+        const t = document.getElementById("arena-wrap"),
+          e = document.getElementById("game"),
+          n = e.getContext("2d"),
+          o = document.getElementById("hud-round"),
+          r = document.getElementById("kill-timer"),
+          a = document.getElementById("banner"),
+          l = document.getElementById("banner-title"),
+          i = document.getElementById("banner-sub"),
+          s = document.getElementById("banner-next"),
+          c = document.getElementById("banner-menu"),
+          d = document.getElementById("menu-overlay"),
+          u = document.getElementById("btn-start"),
+          h = document.getElementById("btn-resume"),
+          f = document.getElementById("btn-mute"),
+          m = document.getElementById("p1-joy"),
+          y = document.getElementById("joy-base"),
+          g = document.getElementById("joy-knob"),
+          p = document.getElementById("fire-btn"),
+          x = document.getElementById("ammo-dots"),
+          v = document.getElementById("btn-rev");
+        let b = null,
+          M = !1;
+        // w(): create/resume the AudioContext (browsers require a user gesture first).
+        function w() {
+          try {
+            if (!b) {
+              const t = window.AudioContext || window.webkitAudioContext;
+              t && (b = new t());
+            }
+            b && "suspended" === b.state && b.resume();
+          } catch (t) {}
+        }
+        // k(): play one beep (start freq, end freq, duration, waveform, volume).
+        function k(t, e, n, o = "triangle", r = 0.12) {
+          if (!qt && !M && b)
+            try {
+              const a = b.currentTime,
+                l = b.createOscillator(),
+                i = b.createGain();
+              (l.type = o),
+                l.frequency.setValueAtTime(t, a),
+                e !== t && l.frequency.exponentialRampToValueAtTime(Math.max(25, e), a + n),
+                i.gain.setValueAtTime(r, a),
+                i.gain.exponentialRampToValueAtTime(0.001, a + n),
+                l.connect(i),
+                i.connect(b.destination),
+                l.start(a),
+                l.stop(a + n + 0.02);
+            } catch (t) {}
+        }
+        let E = 0;
+        const L = (t) => k(t ? 230 : 270, 88, 0.09, "square", t ? 0.065 : 0.09),
+          B = () => {
+            const t = performance.now();
+            t - E < 40 || ((E = t), k(620 + 140 * Math.random(), 320, 0.045, "sine", 0.04));
+          };
+        // I(): vibrate the device.
+        function I(t) {
+          if (!M && !qt)
+            try {
+              navigator.vibrate && navigator.vibrate(t);
+            } catch (t) {}
+        }
+        // A: registered bots; C: tank color palette.
+        const A = Object.create(null),
+          C = [
+            ["#1d7ff3", "#1256aa", "#60aaff"],
+            ["#ef4444", "#b91c1c", "#ff8585"],
+            ["#16a34a", "#166534", "#4ade80"],
+            ["#f59e0b", "#b45309", "#fcd34d"],
+            ["#9333ea", "#6b21a8", "#c084fc"],
+          ];
+        let S = [
+          { name: "Xanh", bot: null },
+          { name: "Bot", bot: null },
+        ];
+        const T = (t) => String(t).replace(/[&<>"]/g, (t) => `&#${t.charCodeAt(0)};`);
+        let P = [],
+          $ = !1,
+          R = !1,
+          O = 0;
+        function N() {
+          (j = S.map(() => 0)), (q = S.map(() => 0)), (U = S.map(() => 0)), (F = 1), (rt = null);
+        }
+        // Match state: z = number of rounds, F = current round, j/q/U = stats,
+        // D = phase ("menu", "playing", "dying", "computing", "banner", "matchEnd").
+        let z = 5,
+          F = 1,
+          j = [0, 0],
+          q = [0, 0],
+          U = [0, 0],
+          D = "menu",
+          H = null,
+          V = 0,
+          W = "",
+          K = [],
+          G = 0,
+          X = 0,
+          J = 42,
+          _ = 4,
+          Y = 2,
+          Q = 9 * J,
+          Z = 0,
+          tt = 0,
+          et = 1,
+          nt = 1;
+        const ot = [0, 0, 0, 0, 0];
+        // rt: whole match log, at: current round log, lt: replay state.
+        // ft: tanks, mt: bullets, yt: effect particles.
+        let rt = null,
+          at = null,
+          lt = null,
+          it = 0,
+          st = !1,
+          ct = [],
+          dt = [],
+          ut = [],
+          ht = [],
+          ft = [],
+          mt = [],
+          yt = [],
+          gt = [],
+          pt = [],
+          xt = 0;
+        // Input: vt = joystick, wt = keys held down.
+        // kt = clamp; Et rounds numbers so the simulation is reproducible.
+        const vt = { id: null, dx: 0, dy: 0, mag: 0 };
+        let bt = !1,
+          Mt = null;
+        const wt = new Set(),
+          kt = (t, e, n) => (t < e ? e : t > n ? n : t),
+          Et = (t) => Math.round(1e9 * t) / 1e9,
+          Lt = (t) => Et(Math.cos(t)),
+          Bt = (t) => Et(Math.sin(t)),
+          It = (t, e) => Et(Math.hypot(t, e));
+        // At(): wrap an angle into [-PI, PI].
+        function At(t) {
+          for (; t > Math.PI; ) t -= 2 * Math.PI;
+          for (; t < -Math.PI; ) t += 2 * Math.PI;
+          return t;
+        }
+        function Ct(t, e, n, o) {
+          const r = n - t,
+            a = o - e;
+          return r * r + a * a;
+        }
+        function St(t, e, n, o, r, a) {
+          const l = Math.min(a, 0.5 * o, 0.5 * r);
+          t.beginPath(),
+            t.moveTo(e + l, n),
+            t.lineTo(e + o - l, n),
+            t.quadraticCurveTo(e + o, n, e + o, n + l),
+            t.lineTo(e + o, n + r - l),
+            t.quadraticCurveTo(e + o, n + r, e + o - l, n + r),
+            t.lineTo(e + l, n + r),
+            t.quadraticCurveTo(e, n + r, e, n + r - l),
+            t.lineTo(e, n + l),
+            t.quadraticCurveTo(e, n, e + l, n),
+            t.closePath();
+        }
+        function Tt(t, e, n, o, r, a, l) {
+          const i = n - t,
+            s = o - e,
+            c = i * i + s * s;
+          if (c < 1e-8) return Ct(t, e, r, a) <= l * l;
+          const d = kt(((r - t) * i + (a - e) * s) / c, 0, 1);
+          return Ct(t + d * i, e + d * s, r, a) <= l * l;
+        }
+        function Pt(t, e, n, o, r) {
+          let a = 1.0001,
+            l = 0,
+            i = 0,
+            s = !1;
+          const c = t + 1.0001 * n,
+            d = e + 1.0001 * o,
+            u = Math.min(t, c) - r,
+            h = Math.max(t, c) + r,
+            f = Math.min(e, d) - r,
+            m = Math.max(e, d) + r;
+          for (let c = 0; c < ht.length; c++) {
+            const d = ht[c];
+            if (d.x2 < u || d.x1 > h || d.y2 < f || d.y1 > m) continue;
+            const y = d.x1 - r,
+              g = d.y1 - r,
+              p = d.x2 + r,
+              x = d.y2 + r;
+            let v = 0,
+              b = a,
+              M = 0,
+              w = 0;
+            if (Math.abs(n) < 1e-9) {
+              if (t < y || t > p) continue;
+            } else {
+              const e = 1 / n;
+              let o = (y - t) * e,
+                r = (p - t) * e,
+                a = -1;
+              if (o > r) {
+                const t = o;
+                (o = r), (r = t), (a = 1);
+              }
+              if ((o > v && ((v = o), (M = a), (w = 0)), r < b && (b = r), v > b)) continue;
+            }
+            if (Math.abs(o) < 1e-9) {
+              if (e < g || e > x) continue;
+            } else {
+              const t = 1 / o;
+              let n = (g - e) * t,
+                r = (x - e) * t,
+                a = -1;
+              if (n > r) {
+                const t = n;
+                (n = r), (r = t), (a = 1);
+              }
+              if ((n > v && ((v = n), (M = 0), (w = a)), r < b && (b = r), v > b)) continue;
+            }
+            if (v >= 0 && v < a) {
+              if (0 === M && 0 === w) {
+                const r = t - y,
+                  a = p - t,
+                  l = e - g,
+                  i = x - e,
+                  s = Math.min(r, a, l, i);
+                if (
+                  (s === r ? (M = -1) : s === a ? (M = 1) : (w = s === l ? -1 : 1),
+                  n * M + o * w >= 0)
+                )
+                  continue;
+              }
+              (a = v), (l = M), (i = w), (s = !0);
+            }
+          }
+          return s ? { t: a, x: t + n * a, y: e + o * a, nx: l, ny: i } : null;
+        }
+        function $t(t, e) {
+          for (let n = 0; n < 3; n++) {
+            let n = !1;
+            for (let o = 0; o < ht.length; o++) {
+              const r = ht[o];
+              if (t.x <= r.x1 - e || t.x >= r.x2 + e || t.y <= r.y1 - e || t.y >= r.y2 + e)
+                continue;
+              const a = kt(t.x, r.x1, r.x2),
+                l = kt(t.y, r.y1, r.y2),
+                i = t.x - a,
+                s = t.y - l,
+                c = i * i + s * s;
+              if (c < e * e)
+                if (((n = !0), c > 1e-6)) {
+                  const n = Math.sqrt(c),
+                    o = e - n;
+                  (t.x += (i / n) * o), (t.y += (s / n) * o);
+                } else {
+                  const n = t.x - r.x1,
+                    o = r.x2 - t.x,
+                    a = t.y - r.y1,
+                    l = r.y2 - t.y,
+                    i = Math.min(n, o, a, l);
+                  i === n
+                    ? (t.x = r.x1 - e)
+                    : i === o
+                      ? (t.x = r.x2 + e)
+                      : (t.y = i === a ? r.y1 - e : r.y2 + e);
+                }
+            }
+            if (!n) break;
+          }
+          (t.x = kt(t.x, Y + e, Q - Y - e)), (t.y = kt(t.y, Y + e, Q - Y - e));
+        }
+        function Rt() {
+          (Ae = !0), (ht = []);
+          for (let t = 0; t <= 9; t++) {
+            let e = -1;
+            for (let n = 0; n <= 9; n++) {
+              const o = n < 9 && ct[t][n];
+              o && -1 === e
+                ? (e = n)
+                : o ||
+                  -1 === e ||
+                  (ht.push({ x1: e * J - Y, y1: t * J - Y, x2: n * J + Y, y2: t * J + Y }),
+                  (e = -1));
+            }
+          }
+          for (let t = 0; t <= 9; t++) {
+            let e = -1;
+            for (let n = 0; n <= 9; n++) {
+              const o = n < 9 && dt[t][n];
+              o && -1 === e
+                ? (e = n)
+                : o ||
+                  -1 === e ||
+                  (ht.push({ x1: t * J - Y, y1: e * J - Y, x2: t * J + Y, y2: n * J + Y }),
+                  (e = -1));
+            }
+          }
+        }
+        function Ot() {
+          const n = t.getBoundingClientRect();
+          et = Math.min(window.devicePixelRatio || 1, 2);
+          const o = Math.floor(Math.max(180, Math.min(n.width, n.height) - 10));
+          (e.style.width = e.style.height = o + "px"),
+            (e.width = e.height = Math.floor(o * et)),
+            (J = 50),
+            (_ = 5.5),
+            (Y = _ / 2),
+            (Q = 9 * J),
+            (Z = tt = 6),
+            (nt = o / (Q + 12)),
+            ct.length && Rt();
+        }
+        function Nt() {
+          (ct = Array.from({ length: 10 }, () => Array(9).fill(!0))),
+            (dt = Array.from({ length: 10 }, () => Array(9).fill(!0)));
+          const t = Array.from({ length: 9 }, () => Array(9).fill(!1)),
+            e = Math.floor(9 * Math.random()),
+            n = Math.floor(9 * Math.random()),
+            o = [[e, n]];
+          t[e][n] = !0;
+          const r = [
+            [-1, 0, "top"],
+            [1, 0, "bottom"],
+            [0, -1, "left"],
+            [0, 1, "right"],
+          ];
+          for (; o.length > 0; ) {
+            const [e, n] = o[o.length - 1],
+              a = [];
+            for (const [o, l, i] of r) {
+              const r = e + o,
+                s = n + l;
+              r >= 0 && r < 9 && s >= 0 && s < 9 && !t[r][s] && a.push([r, s, i]);
+            }
+            if (0 === a.length) {
+              o.pop();
+              continue;
+            }
+            const [l, i, s] = a[Math.floor(Math.random() * a.length)];
+            "top" === s
+              ? (ct[e][n] = !1)
+              : "bottom" === s
+                ? (ct[e + 1][n] = !1)
+                : "left" === s
+                  ? (dt[n][e] = !1)
+                  : "right" === s && (dt[n + 1][e] = !1),
+              (t[l][i] = !0),
+              o.push([l, i]);
+          }
+          const a = [];
+          for (let t = 1; t < 9; t++) for (let e = 0; e < 9; e++) ct[t][e] && a.push(["h", t, e]);
+          for (let t = 1; t < 9; t++) for (let e = 0; e < 9; e++) dt[t][e] && a.push(["v", t, e]);
+          for (let t = a.length - 1; t > 0; t--) {
+            const e = Math.floor(Math.random() * (t + 1)),
+              n = a[t];
+            (a[t] = a[e]), (a[e] = n);
+          }
+          function l(t, e) {
+            let n = 0;
+            return (
+              e > 0 && ct[t][e - 1] && n++,
+              e < 9 && ct[t][e] && n++,
+              t > 0 && dt[e][t - 1] && n++,
+              t < 9 && dt[e][t] && n++,
+              n
+            );
+          }
+          function i(t, e) {
+            return !(
+              t < 0 ||
+              e < 0 ||
+              t >= 8 ||
+              e >= 8 ||
+              ct[t + 1][e] ||
+              ct[t + 1][e + 1] ||
+              dt[e + 1][t] ||
+              dt[e + 1][t + 1]
+            );
+          }
+          const s = Math.floor(0.28 * a.length);
+          let c = 0;
+          for (let t = 0; t < a.length && c < s; t++) {
+            const [e, n, o] = a[t];
+            "h" === e
+              ? ((ct[n][o] = !1),
+                (i(n - 1, o - 1) || i(n - 1, o) || 0 === l(n, o) || 0 === l(n, o + 1)) &&
+                Math.random() < 0.72
+                  ? (ct[n][o] = !0)
+                  : c++)
+              : ((dt[n][o] = !1),
+                (i(o - 1, n - 1) || i(o, n - 1) || 0 === l(o, n) || 0 === l(o + 1, n)) &&
+                Math.random() < 0.72
+                  ? (dt[n][o] = !0)
+                  : c++);
+          }
+          (ut = Array.from({ length: 9 }, (t, e) =>
+            Array.from({ length: 9 }, (t, n) => ({
+              top: ct[e][n],
+              bottom: ct[e + 1][n],
+              left: dt[n][e],
+              right: dt[n + 1][e],
+            })),
+          )),
+            Ot(),
+            Rt();
+        }
+        function zt(t, e) {
+          const n = Array.from({ length: 9 }, () => Array(9).fill(999)),
+            o = [[t, e]];
+          n[t][e] = 0;
+          let r = 0;
+          for (; r < o.length; ) {
+            const [t, e] = o[r++],
+              a = n[t][e] + 1,
+              l = ut[t][e];
+            !l.top && t > 0 && n[t - 1][e] > a && ((n[t - 1][e] = a), o.push([t - 1, e])),
+              !l.bottom && t < 8 && n[t + 1][e] > a && ((n[t + 1][e] = a), o.push([t + 1, e])),
+              !l.left && e > 0 && n[t][e - 1] > a && ((n[t][e - 1] = a), o.push([t, e - 1])),
+              !l.right && e < 8 && n[t][e + 1] > a && ((n[t][e + 1] = a), o.push([t, e + 1]));
+          }
+          return n;
+        }
+        function Ft(t, e) {
+          const n = ut[t][e],
+            o = [];
+          return (
+            n.top || o.push(-Math.PI / 2),
+            n.bottom || o.push(Math.PI / 2),
+            n.left || o.push(Math.PI),
+            n.right || o.push(0),
+            o.length ? o[Math.floor(Math.random() * o.length)] : 0
+          );
+        }
+        function jt(t, e, n) {
+          const o = !!S[t].bot,
+            [r, a, l] = C[t];
+          return {
+            id: t,
+            isBot: o,
+            name: S[t].name,
+            x: (n + 0.5) * J,
+            y: (e + 0.5) * J,
+            vx: 0,
+            vy: 0,
+            angle: Ft(e, n),
+            r: 0.22 * J,
+            alive: !0,
+            color: r,
+            darkColor: a,
+            lightColor: l,
+            cooldown: 0,
+            shots: 0,
+            reload: 0,
+            recoil: 0,
+            treadDist: 0,
+            muzzleFlash: 0,
+          };
+        }
+        // ===== PRECOMPUTING BOT VS BOT MATCHES =====
+        // qt: simulating in the background (no sound/vibration); Ht: running inside a Web Worker.
+        var qt = !1,
+          Ut = !1,
+          Dt = 0;
+        const Ht = "undefined" != typeof WorkerGlobalScope;
+        var Vt = null,
+          Wt = null,
+          Kt = !1,
+          Gt = [];
+        const Xt =
+          '\n      self.window = self;\n      const stub = () => {\n        const kids = {};\n        return new Proxy(function () {}, {\n          get(_, k) {\n            if (k === Symbol.toPrimitive) return () => 0;\n            if (k === Symbol.iterator) return function* () {};\n            if (k === "then") return undefined;\n            return k in kids ? kids[k] : (kids[k] = stub());\n          },\n          set(_, k, v) { kids[k] = v; return true; },\n          apply: () => stub(),\n          construct: () => stub()\n        });\n      };\n      self.document = stub();\n      self.Option = function () { return stub(); };\n      self.requestAnimationFrame = () => 0;\n    ';
+        function Jt() {
+          Vt && Vt.terminate(), (Vt = Wt = null);
+        }
+        // _t(): build a Worker from the game code and ask it to compute a round.
+        function _t(t, e) {
+          const n = JSON.stringify([rt.date, t, e]);
+          if (Wt?.key !== n) {
+            if ((Wt && !Wt.result && Jt(), !Vt)) {
+              const t = [...document.querySelectorAll("script[data-game]")].map(
+                  (t) => t.textContent,
+                ),
+                e = URL.createObjectURL(
+                  new Blob([[Xt, ...t].join("\n;\n")], { type: "text/javascript" }),
+                );
+              ((Vt = new Worker(e)).onmessage = ({ data: t }) => {
+                t.key === Wt?.key && (t.rec ? (Wt.result = t) : (Wt.seconds = t.seconds));
+              }),
+                (Vt.onerror = (t) => {
+                  console.warn("Worker lỗi, tính trên luồng chính:", t.message), (Kt = !0), Jt();
+                });
+            }
+            (Wt = { key: n, result: null, seconds: 0 }),
+              Vt.postMessage({
+                key: n,
+                round: t,
+                stats: e,
+                roster: S,
+                totalRounds: z,
+                sources: Gt,
+              });
+          }
+        }
+        // Yt(): wait for the Worker, then replay the computed round.
+        function Yt(t) {
+          if (t !== Dt) return;
+          if (Kt) return void Zt();
+          if ("computing" !== D || !Wt?.result)
+            return (
+              Wt?.seconds && (r.textContent = `Đang tính trước ván… ${Wt.seconds}s trận đấu`),
+              void setTimeout(() => Yt(t), 50)
+            );
+          const { rec: e, end: n, errors: o } = Wt.result;
+          (Wt = null),
+            o.forEach((t) => {
+              document.getElementById("lab-status").textContent = t;
+            }),
+            (at = e),
+            (rt.rounds[rt.rounds.length - 1] = at),
+            (lt = { log: { rounds: [at] }, i: -1, run: 0, left: 0, pre: !0 }),
+            te(),
+            (z > 0 && at.round >= z) || _t(at.round + 1, n);
+        }
+        function Qt() {
+          if (window.Worker && !Kt) {
+            (Ut = !0),
+              (D = "computing"),
+              r.classList.add("show"),
+              (r.textContent = "Đang tính trước ván…");
+            try {
+              _t(F, [j, q, U]);
+            } catch (t) {
+              return console.warn(t), (Kt = !0), (D = "playing"), void Zt();
+            }
+            Yt(Dt);
+          } else Zt();
+        }
+        // Zt(): fallback without a Worker, computing in chunks on the main thread.
+        function Zt() {
+          const t = Dt;
+          "computing" === D && (D = "playing");
+          let e = D,
+            n = 0;
+          Te(),
+            (Ut = !0),
+            (D = "computing"),
+            r.classList.add("show"),
+            (r.textContent = "Đang tính trước ván…");
+          const o = () => {
+            if (t !== Dt) return;
+            if ("computing" !== D) return void setTimeout(o, 200);
+            const a = performance.now();
+            for (qt = !0, D = e; ("playing" === D || "dying" === D) && performance.now() - a < 30; )
+              be(Re), n++;
+            if (((e = D), (D = "computing"), (qt = !1), "computed" !== e))
+              return (
+                (r.textContent = `Đang tính trước ván… ${Math.floor(n * Re)}s trận đấu`),
+                void setTimeout(o, 0)
+              );
+            (lt = { log: { rounds: [at] }, i: -1, run: 0, left: 0, pre: !0 }), te();
+          };
+          setTimeout(o, 30);
+        }
+        // te(): start a new round (reset state, build the maze, spread tanks apart).
+        function te() {
+          Dt++,
+            (Ut = !1),
+            lt?.pre && lt.i >= 0 && (lt = null),
+            Ee(),
+            (mt = []),
+            (yt = []),
+            (gt = []),
+            (pt = []),
+            (xt = 0),
+            (V = 0),
+            (W = ""),
+            (K = []),
+            (X = 0.22),
+            r.classList.remove("show"),
+            Nt();
+          const t = [[Math.floor(9 * Math.random()), Math.floor(9 * Math.random())]];
+          for (; t.length < S.length; ) {
+            const e = t.map(([t, e]) => zt(t, e)),
+              n = [];
+            for (let t = 0; t < 9; t++)
+              for (let o = 0; o < 9; o++)
+                n.push({ r: t, c: o, d: Math.min(...e.map((e) => e[t][o])) });
+            const o = Math.max(...n.map((t) => t.d)),
+              r = n.filter((t) => t.d >= 0.8 * o),
+              a = r[Math.floor(Math.random() * r.length)];
+            t.push([a.r, a.c]);
+          }
+          if (
+            ((ft = S.map((e, n) => jt(n, ...t[n]))),
+            (P = S.map((t) => {
+              if (!t.bot || lt) return null;
+              try {
+                return A[t.bot].create(ue);
+              } catch (e) {
+                return fe(t.name, e), null;
+              }
+            })),
+            (O = 0),
+            (it = 0),
+            (st = !1),
+            lt)
+          ) {
+            const t = lt.log.rounds[++lt.i];
+            (lt.run = 0),
+              (lt.left = 0),
+              (F = t.round),
+              ([j, q, U] = t.start.map((t) => [...t])),
+              (function (t, e) {
+                const n = (t) => t.map((t) => [...t].map((t) => "1" === t));
+                (ct = n(t)),
+                  (dt = n(e)),
+                  (ut = Array.from({ length: 9 }, (t, e) =>
+                    Array.from({ length: 9 }, (t, n) => ({
+                      top: ct[e][n],
+                      bottom: ct[e + 1][n],
+                      left: dt[n][e],
+                      right: dt[n + 1][e],
+                    })),
+                  )),
+                  Rt();
+              })(t.h, t.v),
+              ft.forEach((e, n) => {
+                ([e.x, e.y, e.angle] = t.tanks[n]), (e.isBot = !0);
+              });
+          } else {
+            (rt = rt || {
+              game: "phaonay",
+              version: 1,
+              date: new Date().toISOString(),
+              totalRounds: z,
+              botVsBot: $,
+              roster: S.map((t) => ({ ...t })),
+              rounds: [],
+            }),
+              rt.rounds.length && !rt.rounds.at(-1).result && rt.rounds.pop();
+            const t = (t) => t.map((t) => t.map(Number).join(""));
+            (at = {
+              round: F,
+              start: [[...j], [...q], [...U]],
+              h: t(ct),
+              v: t(dt),
+              tanks: ft.map((t) => [t.x, t.y, t.angle]),
+              ticks: [],
+              events: [],
+            }),
+              rt.rounds.push(at);
+          }
+          (D = "playing"), (H = null), ee(), ae(), !$ || lt || Ht || Qt();
+        }
+        function ee() {
+          qt ||
+            ((o.textContent = `Ván ${F}/${z || "∞"}`),
+            (document.getElementById("scoreboard").innerHTML = S.map(
+              (t, e) =>
+                `<span class="ks-pill" style="border-color:${C[e][0]}"><span class="score-dot" style="background:${C[e][0]}"></span>${T(t.name)} <strong>${j[e] || 0}</strong> (${q[e] || 0}/${U[e] || 0})</span>`,
+            ).join("")));
+        }
+        // ne(): true when a human is playing (not Bot vs Bot, not a replay).
+        // Cheats only apply in this case.
+        const MAX_AMMO = 10; // shots per magazine
+        const RELOAD_TIME = 3; // seconds to refill after the last shot, as in Tank Trouble 2
+        const TANK_SPEED = 125 / 57; // cells per second, forward and reverse
+        const TURN_SPEED = (240 * Math.PI) / 180; // radians per second
+        // Count one shot; an empty magazine starts the reload.
+        const useShot = (tank) => {
+          if (!oe(tank.id) && ++tank.shots >= MAX_AMMO) tank.reload = RELOAD_TIME;
+        };
+        const ne = () => !$ && !lt,
+          oe = (t) => 0 === t && je?.ammo && ne();
+        function re(t) {
+          return ft[t]?.shots || 0; // shots used from the current magazine
+        }
+        // ae(): redraw the remaining ammo dots.
+        function ae() {
+          const t = oe(0) ? 0 : re(0),
+            e = Math.max(0, MAX_AMMO - t);
+          let n = "";
+          for (let t = 0; t < MAX_AMMO; t++)
+            n += `<span class="ammo-dot ${t < e ? "filled" : ""}"></span>`;
+          (x.innerHTML = n), p.classList.toggle("empty", 0 === e);
+        }
+        // le(): spawn sparks.
+        function le(t, e, n, o = 5, r = 95) {
+          for (let a = 0; a < o; a++) {
+            const o = Math.random() * Math.PI * 2,
+              a = r * (0.4 + 0.8 * Math.random());
+            yt.push({
+              x: t,
+              y: e,
+              vx: Math.cos(o) * a,
+              vy: Math.sin(o) * a,
+              r: 1.4 + 1.9 * Math.random(),
+              life: 0.16 + 0.18 * Math.random(),
+              maxLife: 0.34,
+              color: n,
+              kind: "spark",
+            });
+          }
+        }
+        function ie(t, e) {
+          t &&
+            t.alive &&
+            ((0 === t.id && je?.god && ne()) ||
+              ((t.alive = !1),
+              K.push({ id: t.id, by: e, tick: it }),
+              lt || at?.events.push({ tick: it, by: e, victim: t.id }),
+              e === t.id
+                ? (U[t.id]++, (W = `${t.name} tự sát!`))
+                : (q[e]++, (W = `${ft[e].name} hạ ${t.name}`)),
+              ee(),
+              (function (t = 0.45, e = 0.28, n = 850) {
+                if (!qt && !M && b)
+                  try {
+                    const o = b.currentTime,
+                      r = Math.floor(b.sampleRate * t),
+                      a = b.createBuffer(1, r, b.sampleRate),
+                      l = a.getChannelData(0);
+                    for (let t = 0; t < r; t++) l[t] = (2 * Math.random() - 1) * (1 - t / r);
+                    const i = b.createBufferSource();
+                    i.buffer = a;
+                    const s = b.createBiquadFilter();
+                    (s.type = "lowpass"),
+                      s.frequency.setValueAtTime(n, o),
+                      s.frequency.exponentialRampToValueAtTime(110, o + t);
+                    const c = b.createGain();
+                    c.gain.setValueAtTime(e, o),
+                      c.gain.exponentialRampToValueAtTime(0.001, o + t),
+                      i.connect(s),
+                      s.connect(c),
+                      c.connect(b.destination),
+                      i.start(o);
+                  } catch (t) {}
+              })(0.5, 0.3, 850),
+              k(130, 30, 0.42, "sawtooth", 0.18),
+              I([40, 25, 70]),
+              (function (t, e, n) {
+                pt.push({ x: t, y: e, r: 0.34 * J, alpha: 0.45 }),
+                  pt.length > 10 && pt.shift(),
+                  (xt = Math.max(xt, 7.5)),
+                  yt.push({
+                    x: t,
+                    y: e,
+                    vx: 0,
+                    vy: 0,
+                    r: 0.1 * J,
+                    grow: 1.65 * J,
+                    life: 0.34,
+                    maxLife: 0.34,
+                    color: "#fff4cc",
+                    kind: "ring",
+                  });
+                const o = ["#ffffff", "#fde047", "#fb923c", n, "#374151"];
+                for (let n = 0; n < 22; n++) {
+                  const n = Math.random() * Math.PI * 2,
+                    r = J * (0.75 + 2.4 * Math.random());
+                  yt.push({
+                    x: t,
+                    y: e,
+                    vx: Math.cos(n) * r,
+                    vy: Math.sin(n) * r,
+                    r: 2.2 + 3.8 * Math.random(),
+                    life: 0.28 + 0.38 * Math.random(),
+                    maxLife: 0.66,
+                    color: o[Math.floor(Math.random() * o.length)],
+                    kind: "smoke",
+                  });
+                }
+              })(t.x, t.y, t.color),
+              "playing" === D &&
+                ft.filter((t) => t.alive).length <= 1 &&
+                ((D = "dying"), (V = 1.65), qt || r.classList.add("show"))));
+        }
+        function se(t, e, n, o, r, a) {
+          return Tt(t, e, n, o, a.x, a.y, 0.94 * a.r + 0.85 * r);
+        }
+        function ce(t) {
+          const e = 1.48 * t.r,
+            n = Math.max(2.2, 0.056 * J),
+            o = (195 / 57) * J; // bullet speed, in cells per second
+          let r = Lt(t.angle),
+            a = Bt(t.angle);
+          const l = Pt(t.x, t.y, r * e, a * e, n + 0.25);
+          if (!l)
+            return { x: t.x + r * e, y: t.y + a * e, vx: r * o, vy: a * o, r: n, bounced: !1 };
+          const i = r * l.nx + a * l.ny;
+          return {
+            x: l.x + 0.25 * l.nx,
+            y: l.y + 0.25 * l.ny,
+            vx: (r - 2 * i * l.nx) * o,
+            vy: (a - 2 * i * l.ny) * o,
+            r: n,
+            bounced: !0,
+          };
+        }
+        const de = (t) => ({
+            id: t.id,
+            x: t.x,
+            y: t.y,
+            vx: t.vx,
+            vy: t.vy,
+            angle: t.angle,
+            r: t.r,
+            alive: t.alive,
+            ammo: Math.max(0, MAX_AMMO - re(t.id)),
+            cooldown: Math.max(0, t.cooldown),
+            reload: t.reload, // seconds left to refill
+            canFire: t.cooldown <= 0 && X <= 0 && re(t.id) < MAX_AMMO,
+          }),
+          ue = Object.freeze({
+            gridSize: 9,
+            maxAmmo: MAX_AMMO,
+            bulletLife: 10,
+            get cellSize() {
+              return J;
+            },
+            cellOf: (t) => [kt(Math.floor(t.y / J), 0, 8), kt(Math.floor(t.x / J), 0, 8)],
+            distanceMap: (t, e) => zt(t, e),
+            neighbors(t, e) {
+              const n = ut[t][e],
+                o = [];
+              return (
+                !n.top && t > 0 && o.push([t - 1, e]),
+                !n.bottom && t < 8 && o.push([t + 1, e]),
+                !n.left && e > 0 && o.push([t, e - 1]),
+                !n.right && e < 8 && o.push([t, e + 1]),
+                o
+              );
+            },
+            hitRadius: (t, e) => 0.94 * t + 0.85 * e,
+            segmentHits: (t, e, n, o) => Tt(t.x, t.y, e.x, e.y, n.x, n.y, o),
+            muzzle: (t) => ce(t),
+            raycast: (t, e, n = 0) => Pt(t.x, t.y, e.x - t.x, e.y - t.y, n),
+            hasLineOfSight: (t, e, n = 0) => !Pt(t.x, t.y, e.x - t.x, e.y - t.y, n),
+            walls: () => ht.map((t) => ({ ...t })),
+            traceBullet(t, e, n) {
+              let { x: o, y: r, vx: a, vy: l } = t,
+                i = 0;
+              const s = [{ x: o, y: r, vx: a, vy: l, bounces: i }];
+              for (let c = n; c <= Math.min(e, t.life ?? 10); c += n) {
+                let e = n;
+                for (let n = 0; n < 4 && e > 1e-6; n++) {
+                  const n = Pt(o, r, a * e, l * e, t.r);
+                  if (!n) {
+                    (o += a * e), (r += l * e);
+                    break;
+                  }
+                  (o = n.x + 0.16 * n.nx), (r = n.y + 0.16 * n.ny);
+                  const s = a * n.nx + l * n.ny;
+                  s < 0 && ((a -= 2 * s * n.nx), (l -= 2 * s * n.ny)),
+                    (e *= Math.max(0, 1 - n.t)),
+                    i++;
+                }
+                s.push({ x: o, y: r, vx: a, vy: l, bounces: i });
+              }
+              return s;
+            },
+            predictTank(t, e, n, o) {
+              const r = { x: t.x, y: t.y, angle: t.angle, r: t.r },
+                a = [{ x: r.x, y: r.y, angle: r.angle }],
+                l = e.moveX || 0,
+                i = e.moveY || 0;
+              for (let t = 0; t < n; t++)
+                ve(r, l, i, Math.min(1, It(l, i)), 1, 1, o, e.reverse),
+                  a.push({ x: r.x, y: r.y, angle: r.angle });
+              return a;
+            },
+          }),
+          he = [1, 2, 3, 4].map((t) => {
+            const e = document.createElement("select");
+            return (
+              e.setAttribute("aria-label", "Bot " + t),
+              e.add(new Option(`Ô ${t}: trống`, "")),
+              document.getElementById("slots").appendChild(e),
+              e
+            );
+          });
+        function fe(t, e) {
+          console.error(t, e),
+            (document.getElementById("lab-status").textContent = `Lỗi ở ${t}: ${e?.message || e}`);
+        }
+        // me(): release the joystick, buttons and held keys.
+        function me() {
+          (vt.id = null),
+            (vt.dx = 0),
+            (vt.dy = 0),
+            (vt.mag = 0),
+            (g.style.transform = "translate(0px, 0px)"),
+            g.classList.remove("active"),
+            p.classList.remove("pressed"),
+            (bt = !1),
+            (Mt = null),
+            v.classList.remove("pressed"),
+            wt.clear();
+        }
+        function ye(t) {
+          const e = y.getBoundingClientRect(),
+            n = e.left + 0.5 * e.width,
+            o = e.top + 0.5 * e.height,
+            r = 0.38 * e.width;
+          let a = t.clientX - n,
+            l = t.clientY - o;
+          const i = Math.hypot(a, l);
+          i > r && ((a = (a / i) * r), (l = (l / i) * r)),
+            (vt.dx = a / r),
+            (vt.dy = l / r),
+            (vt.mag = Math.min(1, i / r)),
+            (g.style.transform = `translate(${a}px, ${l}px)`);
+        }
+        function ge(t) {
+          t.pointerId === vt.id &&
+            ((vt.id = null),
+            (vt.dx = 0),
+            (vt.dy = 0),
+            (vt.mag = 0),
+            g.classList.remove("active"),
+            (g.style.transform = "translate(0px, 0px)"));
+        }
+        // Public API for bots: PhaoNay.registerBot(id, { name, create }).
+        (window.PhaoNay = {
+          registerBot(t, e, n = !1) {
+            const o = !A[t];
+            A[t] = { name: String(e.name), create: e.create.bind(e), imported: n };
+            let r = [...document.getElementById("lab-list").children].find(
+              (e) => e.dataset.bot === t,
+            );
+            if (o) {
+              for (const n of he) n.add(new Option(e.name, t));
+              he[0].value || (he[0].value = t),
+                (r = document.createElement("div")),
+                (r.className = "lab-row"),
+                (r.dataset.bot = t),
+                document.getElementById("lab-list").appendChild(r);
+            } else
+              for (const n of he) for (const o of n.options) o.value === t && (o.text = e.name);
+            r.innerHTML = `${T(e.name)}${n ? '<button class="secondary-btn" data-del type="button" style="padding:2px 10px">Xóa</button>' : "<small>Có sẵn</small>"}`;
+          },
+        }),
+          // ===== TOUCH CONTROLS =====
+          m.addEventListener("pointerdown", (t) => {
+            if (null === vt.id) {
+              w(), t.preventDefault(), (vt.id = t.pointerId), g.classList.add("active");
+              try {
+                m.setPointerCapture(t.pointerId);
+              } catch (t) {}
+              ye(t);
+            }
+          }),
+          m.addEventListener("pointermove", (t) => {
+            t.pointerId === vt.id && (t.preventDefault(), ye(t));
+          }),
+          m.addEventListener("pointerup", ge),
+          m.addEventListener("pointercancel", ge),
+          p.addEventListener("pointerdown", (t) => {
+            w(), t.preventDefault(), p.classList.add("pressed"), (st = !0);
+          });
+        const pe = () => p.classList.remove("pressed");
+        function xe(t) {
+          t.pointerId === Mt && ((Mt = null), (bt = !1), v.classList.remove("pressed"));
+        }
+        function ve(t, e, n, o, r, a, l, i) {
+          const s = TANK_SPEED * J * r,
+            c = TURN_SPEED * a;
+          let d = 0;
+          if (o > 0.14) {
+            const r = At(((u = n), (h = e), Et(Math.atan2(u, h)) - t.angle)),
+              a = c * l;
+            if (((t.angle = At(t.angle + kt(r, -a, a))), o >= 0.34)) {
+              const t = kt((o - 0.18) / 0.82, 0.38, 1),
+                e = Math.abs(r);
+              d =
+                e <= 0.54 * Math.PI
+                  ? s * t * Math.max(0.32, Lt(e)) * l
+                  : -s * t * Math.max(0.3, Lt(Math.PI - e)) * l;
+            }
+          }
+          var u, h;
+          i && (d = -s * l),
+            Math.abs(d) > 1e-6 && ((t.x += Lt(t.angle) * d), (t.y += Bt(t.angle) * d), $t(t, t.r));
+        }
+        // be(dt): one simulation step (1/60 s): timers, movement, firing, collisions.
+        function be(t) {
+          if ("menu" === D || "matchEnd" === D || "computing" === D) return;
+          if ("banner" === D) {
+            if (G > 0) {
+              G -= t;
+              const e = Math.max(1, Math.ceil(G));
+              (s.textContent = `Ván tiếp (${e})`), G <= 0 && (F++, te());
+            }
+            return;
+          }
+          X > 0 && (X = Math.max(0, X - t)), xt > 0 && (xt = Math.max(0, xt - 28 * t));
+          for (const e of ft)
+            e.cooldown > 0 && (e.cooldown = Math.max(0, e.cooldown - t)),
+              e.reload > 0 &&
+                (e.reload = Math.max(0, e.reload - t)) === 0 &&
+                ((e.shots = 0), ae()),
+              e.recoil > 0 && (e.recoil = Math.max(0, e.recoil - 6 * t)),
+              e.muzzleFlash > 0 && (e.muzzleFlash = Math.max(0, e.muzzleFlash - t));
+          let e = null;
+          if (
+            lt &&
+            ((e = (function () {
+              const t = lt.log.rounds[lt.i].ticks;
+              if (!lt.left) {
+                if (lt.run >= t.length) return null;
+                lt.left = t[lt.run++][0];
+              }
+              return lt.left--, t[lt.run - 1][1];
+            })()),
+            !e)
+          )
+            return (
+              (D = "matchEnd"),
+              void ke(
+                "PHÁT LẠI BỊ LỆCH",
+                "Hết lệnh trước khi ván kết thúc",
+                "#1f2429",
+                "Xem lại",
+                0,
+              )
+            );
+          it++;
+          const n = ft.map((n, o) =>
+            e
+              ? e[o]
+              : (n.alive &&
+                  (S[o].bot
+                    ? (function (t, e) {
+                        const n = ft[t];
+                        if (!n || !n.alive || !P[t]) return;
+                        const o = zt(...ue.cellOf(n)),
+                          r = (t) => {
+                            const [e, n] = ue.cellOf(t);
+                            return o[e][n];
+                          },
+                          a = ft.filter((t) => t !== n && t.alive).sort((t, e) => r(t) - r(e));
+                        let l;
+                        try {
+                          l =
+                            P[t].update(
+                              {
+                                me: de(n),
+                                time: it / 60,
+                                startLock: X,
+                                scores: [...j],
+                                timeLeft: $ || !ft[0].alive ? Math.max(0, 90 - O) : null,
+                                endsIn: "dying" === D ? Math.max(0, V) : null,
+                                enemy: de(a[0] || ft[t ? 0 : 1]),
+                                enemies: a.map(de),
+                                bullets: mt
+                                  .filter((t) => t.alive)
+                                  .map((t) => ({
+                                    x: t.x,
+                                    y: t.y,
+                                    vx: t.vx,
+                                    vy: t.vy,
+                                    r: t.r,
+                                    life: t.life,
+                                    grace: t.grace,
+                                    mine: t.owner === n.id,
+                                    owner: t.owner,
+                                  })),
+                              },
+                              e,
+                            ) || {};
+                        } catch (e) {
+                          return fe(n.name, e), void (P[t] = null);
+                        }
+                        const i = (t) => (Number.isFinite(t) ? kt(t, -1, 1) : 0);
+                        return [0, i(l.moveX), i(l.moveY), l.reverse ? 1 : 0, l.fire ? 1 : 0];
+                      })(o, t)
+                    : (function () {
+                        const t = (t, e) => (wt.has(t) || wt.has(e) ? 1 : 0),
+                          e = t("ArrowRight", "KeyD") - t("ArrowLeft", "KeyA"),
+                          n = t("ArrowUp", "KeyW") - t("ArrowDown", "KeyS"),
+                          o = st ? 1 : 0;
+                        return (
+                          (st = !1), e || n ? [1, e, n, 0, o] : [0, vt.dx, vt.dy, bt ? 1 : 0, o]
+                        );
+                      })())) ||
+                ot,
+          );
+          if (ne()) {
+            for (let t = 1; t < n.length; t++)
+              je.freeze ? (n[t] = ot) : je.noFire && (n[t] = [...n[t].slice(0, 4), 0]);
+            (je.god || je.ammo) && (at.cheated = !0);
+          }
+          n.forEach((t, e) => {
+            n[e] = t.map((t) => t + 0);
+          }),
+            lt ||
+              (function (t) {
+                const e = at.ticks.at(-1);
+                e && JSON.stringify(e[1]) === JSON.stringify(t) ? e[0]++ : at.ticks.push([1, t]);
+              })(n),
+            ft.forEach((e, o) => {
+              e.alive &&
+                (function (t, [e, n, o, r], a) {
+                  if (1 === e) {
+                    const e = t.x,
+                      r = t.y;
+                    t.angle = At(t.angle + 4.5 * n * a);
+                    const l = o > 0 ? TANK_SPEED * J : o < 0 ? -TANK_SPEED * J : 0;
+                    (t.x += Lt(t.angle) * l * a),
+                      (t.y += Bt(t.angle) * l * a),
+                      $t(t, t.r),
+                      (t.vx = (t.x - e) / a),
+                      (t.vy = (t.y - r) / a);
+                  } else
+                    !(function (t, e, n, o, r, a, l, i) {
+                      const s = t.x,
+                        c = t.y;
+                      ve(t, e, n, o, 1, 1, l, i);
+                      const d = t.x - s,
+                        u = t.y - c;
+                      (t.vx = l > 1e-4 ? d / l : 0), (t.vy = l > 1e-4 ? u / l : 0);
+                      const h = Math.hypot(d, u);
+                      if (((t.treadDist += h), t.treadDist > 0.16 * J)) {
+                        t.treadDist = 0;
+                        const e = t.angle + 0.5 * Math.PI,
+                          n = 0.62 * t.r;
+                        gt.push({
+                          x1: t.x + Math.cos(e) * n,
+                          y1: t.y + Math.sin(e) * n,
+                          x2: t.x - Math.cos(e) * n,
+                          y2: t.y - Math.sin(e) * n,
+                          angle: t.angle,
+                          alpha: 0.22,
+                        }),
+                          gt.length > 130 && gt.shift();
+                      }
+                    })(t, n, o, Math.min(1, It(n, o)), 0, 0, a, !!r);
+                })(e, n[o], t);
+            }),
+            ft
+              .filter((t, e) => t.alive && n[e][4])
+              .forEach((t) =>
+                (function (t, e = !1) {
+                  if (!t || (!t.alive && !e)) return !1;
+                  if ("playing" !== D && "dying" !== D) return !1;
+                  if (X > 0 || t.cooldown > 0) return !1;
+                  if (!oe(t.id) && re(t.id) >= MAX_AMMO) return !1;
+                  const { x: n, y: o, vx: r, vy: a, r: l, bounced: i } = ce(t);
+                  for (let e = 0; e < ft.length; e++) {
+                    const r = ft[e];
+                    if (r.alive && r.id !== t.id && se(t.x, t.y, n, o, l, r))
+                      return (
+                        ie(r, t.id),
+                        useShot(t),
+                        (t.cooldown = 0.17),
+                        (t.recoil = 0.85),
+                        (t.muzzleFlash = 0.075),
+                        L(t.isBot),
+                        !0
+                      );
+                  }
+                  return (
+                    mt.push({
+                      owner: t.id,
+                      x: n,
+                      y: o,
+                      vx: r,
+                      vy: a,
+                      r: l,
+                      life: 10,
+                      grace: 0.09,
+                      alive: !0,
+                      bounced: i,
+                      trail: [],
+                    }),
+                    useShot(t),
+                    (t.cooldown = 0.17),
+                    (t.recoil = 0.85),
+                    (t.muzzleFlash = 0.075),
+                    le(n, o, "#fde047", 4, 1.1 * J),
+                    L(t.isBot),
+                    t.isBot || (I(10), ae()),
+                    !0
+                  );
+                })(t, !0),
+              );
+          for (let t = 0; t < ft.length; t++)
+            for (let e = t + 1; e < ft.length; e++) {
+              const n = ft[t],
+                o = ft[e],
+                r = o.x - n.x,
+                a = o.y - n.y,
+                l = It(r, a);
+              if (!n.alive || !o.alive || l >= n.r + o.r || l < 0.01) continue;
+              const i = (0.5 * (n.r + o.r - l)) / l;
+              (n.x -= r * i),
+                (n.y -= a * i),
+                (o.x += r * i),
+                (o.y += a * i),
+                $t(n, n.r),
+                $t(o, o.r);
+            }
+          !(function (t) {
+            let e = !1;
+            for (let n = mt.length - 1; n >= 0; n--) {
+              const o = mt[n];
+              if (!o.alive) {
+                mt.splice(n, 1), (e = !0);
+                continue;
+              }
+              if (((o.life -= t), o.grace > 0 && (o.grace -= t), o.life <= 0)) {
+                le(o.x, o.y, "#64748b", 3, 0.9 * J), (o.alive = !1), mt.splice(n, 1), (e = !0);
+                continue;
+              }
+              o.trail.push({ x: o.x, y: o.y }), o.trail.length > 5 && o.trail.shift();
+              let r = t;
+              for (let t = 0; t < 5 && r > 1e-6 && o.alive; t++) {
+                const t = o.x,
+                  e = o.y,
+                  n = o.vx * r,
+                  a = o.vy * r,
+                  l = Pt(t, e, n, a, o.r),
+                  i = l ? l.x : t + n,
+                  s = l ? l.y : e + a;
+                for (let n = 0; n < ft.length; n++) {
+                  const r = ft[n];
+                  if (r.alive && !(r.id === o.owner && o.grace > 0) && se(t, e, i, s, o.r, r)) {
+                    (o.alive = !1), ie(r, o.owner);
+                    break;
+                  }
+                }
+                if (!o.alive) break;
+                if (l) {
+                  (o.x = l.x + 0.16 * l.nx), (o.y = l.y + 0.16 * l.ny);
+                  const t = o.vx * l.nx + o.vy * l.ny;
+                  t < 0 && ((o.vx -= 2 * t * l.nx), (o.vy -= 2 * t * l.ny)),
+                    (o.bounced = !0),
+                    (r *= Math.max(0, 1 - l.t)),
+                    le(l.x, l.y, "#94a3b8", 3, 1.15 * J),
+                    B();
+                } else (o.x = i), (o.y = s), (r = 0);
+              }
+              o.alive || (mt.splice(n, 1), (e = !0));
+            }
+            e && ae();
+          })(t);
+          for (let e = yt.length - 1; e >= 0; e--) {
+            const n = yt[e];
+            (n.life -= t),
+              n.life <= 0
+                ? yt.splice(e, 1)
+                : ((n.x += n.vx * t),
+                  (n.y += n.vy * t),
+                  "smoke" === n.kind
+                    ? ((n.vx *= Math.pow(0.08, t)), (n.vy *= Math.pow(0.08, t)))
+                    : "ring" === n.kind && (n.r += n.grow * t));
+          }
+          for (let e = gt.length - 1; e >= 0; e--)
+            (gt[e].alpha -= 0.03 * t), gt[e].alpha <= 0 && gt.splice(e, 1);
+          "dying" === D
+            ? ((V -= t),
+              ft.every((t) => !t.alive)
+                ? ((V = Math.min(V, 0.45)), (r.textContent = "CÙNG NỔ!!"))
+                : (r.textContent = `${W} ${Math.max(0.1, V).toFixed(1)}s`),
+              V <= 0 && we())
+            : ($ || !ft[0].alive) && (O += t) > 90 && we();
+        }
+        p.addEventListener("pointerup", pe),
+          p.addEventListener("pointercancel", pe),
+          p.addEventListener("pointerleave", pe),
+          v.addEventListener("pointerdown", (t) => {
+            if ((w(), t.preventDefault(), null === Mt)) {
+              (Mt = t.pointerId), (bt = !0), v.classList.add("pressed");
+              try {
+                v.setPointerCapture(t.pointerId);
+              } catch (t) {}
+            }
+          }),
+          v.addEventListener("pointerup", xe),
+          v.addEventListener("pointercancel", xe),
+          window.addEventListener("keydown", (t) => {
+            ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", " "].includes(t.key) &&
+              t.preventDefault(),
+              w(),
+              wt.add(t.code),
+              ("Space" !== t.code && "Enter" !== t.code && "KeyF" !== t.code) ||
+                t.repeat ||
+                ("playing" !== D && "dying" !== D) ||
+                (t.preventDefault(), (st = !0)),
+              ("Escape" !== t.code && "KeyP" !== t.code) ||
+                ("playing" === D || "dying" === D ? Ne(!0) : "menu" === D && H && ze());
+          }),
+          window.addEventListener("keyup", (t) => wt.delete(t.code));
+        const Me = () =>
+          JSON.stringify([
+            it,
+            K.map((t) => [t.tick, t.by, t.id]),
+            ft.map((t) => [t.x, t.y, t.angle].map((t) => Math.round(1e4 * t))),
+          ]);
+        // we(): end the round, award points and show the result.
+        function we() {
+          r.classList.remove("show");
+          const t = ft.filter((t) => t.alive),
+            e = 1 === t.length ? t[0] : null;
+          e && j[e.id]++;
+          const n = t.map((t) => t.id);
+          if (
+            (P.forEach((t, n) => {
+              try {
+                t?.end?.({
+                  me: n,
+                  winner: e ? e.id : null,
+                  won: e?.id === n,
+                  deaths: K.map((t) => ({ ...t })),
+                });
+              } catch (t) {
+                fe(S[n].name, t);
+              }
+            }),
+            lt)
+          ) {
+            const t = lt.log.rounds[lt.i];
+            (String(t.result) === String(n) && t.check === Me()) ||
+              alert(window.i18n.t("Phát lại bị lệch: mã nguồn khác với lúc ghi."));
+          } else (at.result = n), (at.check = Me());
+          if (qt) return void (D = "computed");
+          (!!e && !e.isBot ? [523, 659, 784, 1046] : [440, 349, 293]).forEach((t, e) => {
+            setTimeout(() => k(t, 1.01 * t, 0.16, "triangle", 0.11), 85 * e);
+          }),
+            ee();
+          const o = S.map((t, e) => `${T(t.name)}: ${j[e]} (${q[e]}/${U[e]})`).join("<br>");
+          if (lt && !lt.pre ? lt.i >= lt.log.rounds.length - 1 : z > 0 && F >= z) {
+            D = "matchEnd";
+            // Rank by round wins, then kills, then fewest suicides; a draw only if all three tie.
+            const rank = (a, b) => j[b] - j[a] || q[b] - q[a] || U[a] - U[b],
+              order = j.map((_, id) => id).sort(rank),
+              e = order[0],
+              n = order.length > 1 && rank(e, order[1]) === 0;
+            ke(
+              n ? "HÒA CHUNG CUỘC! 🤝" : `${S[e].name} VÔ ĐỊCH! 🏆`,
+              o,
+              n ? "#1f2429" : C[e][0],
+              "Chơi lại",
+              0,
+            );
+          } else
+            (D = "banner"),
+              ke(
+                e ? `${e.name} THẮNG! 🎉` : "HÒA VÁN! 🤝",
+                o,
+                e ? e.color : "#1f2429",
+                "Ván tiếp (3)",
+                2.4,
+              );
+        }
+        function ke(t, e, n, o, r) {
+          (l.textContent = t),
+            (l.style.color = n),
+            (i.innerHTML = e),
+            (s.textContent = o),
+            (G = r),
+            a.classList.add("show");
+        }
+        function Ee() {
+          a.classList.remove("show"), (G = 0);
+        }
+        // ===== DRAWING =====
+        // Le(): draw one tank.
+        function Le(t) {
+          if (!t || !t.alive) return;
+          n.save(), n.translate(t.x, t.y), n.rotate(t.angle);
+          const e = 0.96 * t.r,
+            o = 0.86 * t.r;
+          (n.fillStyle = "rgba(0,0,0,0.16)"),
+            St(n, 2 - e, 2.5 - o, 2 * e, 2 * o, 4),
+            n.fill(),
+            (n.fillStyle = "#2b3036"),
+            St(n, -e - 1, -o - 2, 2 * e + 2, 0.52 * o, 2.5),
+            n.fill(),
+            St(n, -e - 1, o - 0.52 * o + 2, 2 * e + 2, 0.52 * o, 2.5),
+            n.fill(),
+            (n.fillStyle = t.color),
+            (n.strokeStyle = t.darkColor),
+            (n.lineWidth = 1.8),
+            St(n, -e, 1.5 - o, 2 * e, 2 * o - 3, 3.5),
+            n.fill(),
+            n.stroke(),
+            (n.fillStyle = t.lightColor),
+            n.fillRect(3 - e, 4 - o, 1.1 * e, 2.5);
+          const r = t.recoil * t.r * 0.34,
+            a = 1.48 * t.r - r,
+            l = 0.34 * t.r;
+          (n.fillStyle = t.darkColor),
+            (n.strokeStyle = "#1f2429"),
+            (n.lineWidth = 1.2),
+            St(n, 0, 0.5 * -l, a, l, 1.8),
+            n.fill(),
+            n.stroke(),
+            t.muzzleFlash > 0 &&
+              ((n.fillStyle = "#fef08a"),
+              n.beginPath(),
+              n.arc(a + 2.5, 0, 0.42 * t.r, 0, 2 * Math.PI),
+              n.fill()),
+            (n.fillStyle = t.lightColor),
+            (n.strokeStyle = t.darkColor),
+            (n.lineWidth = 1.8),
+            n.beginPath(),
+            n.arc(0, 0, 0.54 * t.r, 0, 2 * Math.PI),
+            n.fill(),
+            n.stroke(),
+            (n.fillStyle = "rgba(255,255,255,0.45)"),
+            n.beginPath(),
+            n.arc(0.14 * -t.r, 0.14 * -t.r, 0.16 * t.r, 0, 2 * Math.PI),
+            n.fill(),
+            n.restore();
+        }
+        var Be,
+          Ie,
+          Ae = !0;
+        function Ce(t) {
+          const n = document.createElement("canvas");
+          (n.width = e.width), (n.height = e.height);
+          const o = n.getContext("2d");
+          return o.setTransform(et * nt, 0, 0, et * nt, 0, 0), o.translate(Z, tt), t(o), n;
+        }
+        function Se(t, e, o) {
+          const r = et * nt;
+          n.save(), n.setTransform(1, 0, 0, 1, e * r, o * r), n.drawImage(t, 0, 0), n.restore();
+        }
+        // Te(): draw the whole frame.
+        function Te() {
+          // Countdown to the forced draw
+          const clock = document.getElementById("hud-time"),
+            limited = $ || (ft[0] && !ft[0].alive),
+            left = Math.max(0, Math.ceil(90 - O)),
+            label = limited ? `⏱ ${left}s` : "";
+          if (clock && clock.textContent !== label) {
+            clock.textContent = label;
+            clock.hidden = !limited;
+          }
+          Ae &&
+            ((Be = Ce((t) => {
+              (t.fillStyle = "rgba(0,0,0,0.12)"),
+                t.fillRect(3.5, 5, Q, Q),
+                (t.fillStyle = "#f8f7f2"),
+                t.fillRect(0, 0, Q, Q),
+                (t.fillStyle = "rgba(43, 48, 54, 0.032)");
+              for (let e = 0; e < 9; e++)
+                for (let n = 0; n < 9; n++) (e + n) % 2 == 0 && t.fillRect(n * J, e * J, J, J);
+            })),
+            (Ie = Ce((t) => {
+              t.fillStyle = "rgba(0,0,0,0.12)";
+              for (let e = 0; e < ht.length; e++) {
+                const n = ht[e];
+                t.fillRect(n.x1 + 2, n.y1 + 2.5, n.x2 - n.x1, n.y2 - n.y1);
+              }
+              t.fillStyle = "#2b3036";
+              for (let e = 0; e < ht.length; e++) {
+                const n = ht[e];
+                t.fillRect(n.x1, n.y1, n.x2 - n.x1, n.y2 - n.y1);
+              }
+            })),
+            (Ae = !1));
+          const t = Q + 12,
+            e = t;
+          n.setTransform(et * nt, 0, 0, et * nt, 0, 0),
+            (n.fillStyle = "#e5e2d8"),
+            n.fillRect(0, 0, t, e),
+            n.save();
+          let o = 0,
+            r = 0;
+          xt > 0.2 &&
+            ((o = (Math.random() - 0.5) * xt * 1.4), (r = (Math.random() - 0.5) * xt * 1.4)),
+            n.translate(Z + o, tt + r),
+            Se(Be, o, r),
+            (n.strokeStyle = "#8a8578"),
+            (n.lineWidth = Math.max(2, 0.055 * J));
+          for (let t = 0; t < gt.length; t++) {
+            const e = gt[t];
+            (n.globalAlpha = e.alpha),
+              n.beginPath(),
+              n.moveTo(e.x1, e.y1),
+              n.lineTo(e.x1 + 2.5 * Math.cos(e.angle), e.y1 + 2.5 * Math.sin(e.angle)),
+              n.moveTo(e.x2, e.y2),
+              n.lineTo(e.x2 + 2.5 * Math.cos(e.angle), e.y2 + 2.5 * Math.sin(e.angle)),
+              n.stroke();
+          }
+          n.globalAlpha = 1;
+          for (let t = 0; t < pt.length; t++) {
+            const e = pt[t],
+              o = n.createRadialGradient(e.x, e.y, 1, e.x, e.y, e.r);
+            o.addColorStop(0, `rgba(30, 30, 30, ${e.alpha})`),
+              o.addColorStop(1, "rgba(30, 30, 30, 0)"),
+              (n.fillStyle = o),
+              n.beginPath(),
+              n.arc(e.x, e.y, e.r, 0, 2 * Math.PI),
+              n.fill();
+          }
+          for (let t = 0; t < ft.length; t++) Le(ft[t]);
+          for (let t = 0; t < mt.length; t++) {
+            const e = mt[t],
+              o = e.life < 1.15 ? (Math.sin(26 * e.life) > 0 ? 1 : 0.35) : 1;
+            for (let t = 0; t < e.trail.length; t++) {
+              const r = (t + 1) / (e.trail.length + 1);
+              (n.fillStyle = ft[e.owner]?.color || "#1f2429"),
+                (n.globalAlpha = 0.3 * r * o),
+                n.beginPath(),
+                n.arc(e.trail[t].x, e.trail[t].y, e.r * r * 0.85, 0, 2 * Math.PI),
+                n.fill(),
+                (n.globalAlpha = 1);
+            }
+            n.save(),
+              (n.globalAlpha = o),
+              (n.fillStyle = ft[e.owner]?.color || "#1f2429"),
+              n.beginPath(),
+              n.arc(e.x, e.y, e.r, 0, 2 * Math.PI),
+              n.fill(),
+              (n.strokeStyle = "#1f2429"), // dark rim keeps light colors visible
+              (n.lineWidth = 1),
+              n.stroke(),
+              (n.fillStyle = "rgba(255,255,255,0.48)"),
+              n.beginPath(),
+              n.arc(e.x - 0.3 * e.r, e.y - 0.3 * e.r, 0.32 * e.r, 0, 2 * Math.PI),
+              n.fill(),
+              n.restore();
+          }
+          if ((Se(Ie, o, r), je?.lines && ne())) {
+            const t = ft[0],
+              e = mt.filter((t) => t.alive).map((t) => ue.traceBullet(t, 2, 0.05));
+            t?.alive && e.push(ue.traceBullet(ce(t), 2, 0.05)),
+              (n.strokeStyle = "rgba(239, 68, 68, 0.55)"),
+              (n.lineWidth = 1.5);
+            for (const t of e)
+              n.beginPath(),
+                t.forEach((t, e) => (e ? n.lineTo(t.x, t.y) : n.moveTo(t.x, t.y))),
+                n.stroke();
+          }
+          for (let t = 0; t < yt.length; t++) {
+            const e = yt[t],
+              o = kt(e.life / e.maxLife, 0, 1);
+            n.save(),
+              (n.globalAlpha = o),
+              "ring" === e.kind
+                ? ((n.strokeStyle = e.color),
+                  (n.lineWidth = Math.max(1, 4.5 * o)),
+                  n.beginPath(),
+                  n.arc(e.x, e.y, e.r, 0, 2 * Math.PI),
+                  n.stroke())
+                : ((n.fillStyle = e.color),
+                  n.beginPath(),
+                  n.arc(
+                    e.x,
+                    e.y,
+                    e.r * ("smoke" === e.kind ? 0.6 + 0.7 * (1 - o) : o),
+                    0,
+                    2 * Math.PI,
+                  ),
+                  n.fill()),
+              n.restore();
+          }
+          n.restore();
+        }
+        let Pe = 0,
+          $e = 0;
+        const Re = 1 / 60;
+        function Oe(t, e) {
+          const n = document.getElementById(t);
+          n.addEventListener("click", (t) => {
+            const o = t.target.closest(".seg-btn");
+            o &&
+              (n.querySelectorAll(".seg-btn").forEach((t) => t.classList.remove("active")),
+              o.classList.add("active"),
+              e(o));
+          });
+        }
+        // ===== MENU =====
+        // Ne(): open the main menu (t = true keeps the match resumable). ze(): resume.
+        function Ne(t = !1) {
+          me(),
+            t && ["playing", "dying", "banner", "computing"].includes(D)
+              ? ((H = D), (h.style.display = "block"), (u.textContent = "CHƠI LẠI TỪ ĐẦU"))
+              : (Ee(),
+                r.classList.remove("show"),
+                (H = null),
+                (h.style.display = "none"),
+                (u.textContent = "BẮT ĐẦU CHƠI")),
+            (D = "menu"),
+            d.classList.remove("hidden");
+        }
+        function ze() {
+          H && (w(), (D = H), (H = null), d.classList.add("hidden"));
+        }
+        function Fe() {
+          he.forEach((t, e) => {
+            t.style.display = R || 0 === e ? "" : "none";
+          }),
+            (document.getElementById("slots").previousElementSibling.textContent = R
+              ? "Bot tham chiến (tối đa 4)"
+              : "Đối thủ (1v1)");
+        }
+        Oe("goal-group", () => {}),
+          u.addEventListener("click", function () {
+            w(),
+              ($ = R),
+              (lt = null),
+              (z = Number(document.querySelector("#goal-group .active").dataset.rounds)),
+              document.getElementById("app").classList.toggle("bvb", $);
+            const t = he
+              .slice(0, $ ? he.length : 1)
+              .map((t) => t.value)
+              .filter(Boolean);
+            for (; t.length < ($ ? 2 : 1); ) t.push(Object.keys(A)[0]);
+            (S = t.map((e, n) => ({
+              bot: e,
+              name: t.length > 1 ? `${A[e].name} ${n + 1}` : A[e].name,
+            }))),
+              $ || S.unshift({ bot: null, name: "Bạn" }),
+              N(),
+              (H = null),
+              (h.style.display = "none"),
+              d.classList.add("hidden"),
+              te();
+          }),
+          h.addEventListener("click", ze),
+          document.getElementById("btn-menu").addEventListener("click", () => {
+            Ne(!0);
+          }),
+          c.addEventListener("click", () => Ne(!0)),
+          s.addEventListener("click", () => {
+            w(), "matchEnd" === D ? (lt && !lt.pre ? (lt.i = -1) : ((lt = null), N())) : F++, te();
+          }),
+          f.addEventListener("click", () => {
+            (M = !M), (f.textContent = M ? "🔇" : "🔊"), M || w();
+          }),
+          window.ResizeObserver
+            ? new ResizeObserver(() => {
+                ct.length && Ot();
+              }).observe(t)
+            : window.addEventListener("resize", () => {
+                ct.length && Ot();
+              }),
+          document.addEventListener("visibilitychange", () => {
+            !document.hidden || ("playing" !== D && "dying" !== D) || Ne(!0);
+          }),
+          window.addEventListener("blur", me),
+          // Mobile browsers may discard canvas images while the page is in the background,
+          // so redraw the cached maze when the player comes back.
+          ["visibilitychange", "pageshow", "focus"].forEach((name) =>
+            (name === "visibilitychange" ? document : window).addEventListener(name, () => {
+              !document.hidden && ct.length && Ot();
+            }),
+          ),
+          document.addEventListener("gesturestart", (t) => t.preventDefault()),
+          document.addEventListener("contextmenu", (t) => t.preventDefault()),
+          Oe("mode-group", (t) => {
+            (R = "bvb" === t.dataset.mode),
+              R && !he[1].value && (he[1].value = Object.keys(A)[0]),
+              Fe();
+          }),
+          Fe();
+        document.querySelector('[data-mode="bvb"]').click(); // Bot vs Bot is the main mode
+        // ===== CHEAT MENU =====
+        // je: active cheats; qe: the Cheat panel.
+        var je = {};
+        const qe = document.getElementById("cheat-panel");
+        // Pause while the Cheat panel is visible. CSS hides it in Bot vs Bot, so no pause there.
+        const isCheatPaused = () =>
+          !qe.hidden && !document.getElementById("app").classList.contains("bvb");
+        document.getElementById("btn-cheat").addEventListener("click", () => {
+          qe.hidden = !qe.hidden;
+          me(); // release keys/joystick so the tank does not drift after resuming
+          st = !1; // drop any pending shot
+        }),
+          qe.querySelectorAll("[data-cheat]").forEach((t) =>
+            t.addEventListener("change", () => {
+              (je[t.dataset.cheat] = t.checked), t.blur(), ae();
+            }),
+          ),
+          document.getElementById("cheat-kill").addEventListener("click", (t) => {
+            t.target.blur(),
+              ne() && "playing" === D && ((at.cheated = !0), ft.slice(1).forEach((t) => ie(t, 0)));
+          }),
+          document.getElementById("lab-guide").addEventListener("click", () => {
+            const t = document.createElement("a");
+            (t.href = URL.createObjectURL(
+              new Blob([document
+              .getElementById(window.i18n.lang === "en" ? "bot-guide-en" : "bot-guide")
+              .textContent.trim()], {
+                type: "text/markdown",
+              }),
+            )),
+              (t.download = "PhaoNay_Bot_Guide.md"),
+              t.click(),
+              setTimeout(() => URL.revokeObjectURL(t.href), 1e3);
+          });
+        // ===== BOT LAB: guide, bot import, logs =====
+        const Ue = document.getElementById("lab");
+        document
+          .getElementById("btn-lab")
+          .addEventListener("click", () => Ue.classList.remove("hidden")),
+          document
+            .getElementById("lab-back")
+            .addEventListener("click", () => Ue.classList.add("hidden")),
+          document.getElementById("lab-file").addEventListener("change", async (t) => {
+            const e = t.target.files[0];
+            (t.target.value = ""),
+              e &&
+                (document.getElementById("lab-status").textContent = await (async function (t) {
+                  try {
+                    if (t.size > 512e3) throw new Error("File quá lớn (tối đa 500 KB)");
+                    const e = [],
+                      n = await t.text();
+                    if (
+                      (new Function("PhaoNay", n)({ registerBot: (t, n) => e.push([t, n]) }),
+                      !e.length)
+                    )
+                      throw new Error("File không gọi PhaoNay.registerBot");
+                    for (const [t, n] of e) {
+                      if ("string" != typeof t || !/^[\w-]{1,40}$/.test(t))
+                        throw new Error("id chỉ gồm chữ không dấu, số, _ hoặc -");
+                      if (!n || !n.name || "function" != typeof n.create)
+                        throw new Error("Thiếu name hoặc create");
+                      if (Object.hasOwn(A, t) && !A[t].imported)
+                        throw new Error(`id "${t}" trùng Bot có sẵn`);
+                    }
+                    for (const [t, n] of e) window.PhaoNay.registerBot(t, n, !0);
+                    return (
+                      Gt.push(n),
+                      Jt(),
+                      `Đã nhập: ${e.map(([, t]) => t.name).join(", ")}. Chọn ở menu rồi bắt đầu trận mới.`
+                    );
+                  } catch (e) {
+                    return `Không nhập được "${t.name}": ${e.message}`;
+                  }
+                })(e));
+          }),
+          document.getElementById("lab-list").addEventListener("click", (t) => {
+            const e = t.target.closest("[data-del]");
+            if (!e) return;
+            if (!e.dataset.confirm)
+              return void ((e.dataset.confirm = "1"), (e.textContent = "Xóa thật?"));
+            const n = e.closest(".lab-row"),
+              o = n.dataset.bot;
+            delete A[o], n.remove();
+            for (const t of he) for (const e of [...t.options]) e.value === o && e.remove();
+            (lt && !lt.pre) ||
+              !S.some((t) => t.bot === o) ||
+              ((H = null), (h.style.display = "none"), (u.textContent = "BẮT ĐẦU CHƠI"));
+          });
+        const De = document.getElementById("log-status");
+        document.getElementById("btn-log").addEventListener("click", () => {
+          const t = rt?.rounds.filter((t) => !t.cheated && t.result) || [];
+          if (!t.length)
+            return void (De.textContent =
+              "Chưa có ván nào đã xong để ghi (ván dùng cheat bị bỏ qua).");
+          const e = document.createElement("a");
+          (e.href = URL.createObjectURL(
+            new Blob([JSON.stringify({ ...rt, rounds: t })], { type: "application/json" }),
+          )),
+            (e.download = `phaonay-log-${rt.date.slice(0, 19).replace(/:/g, "-")}.json`),
+            e.click(),
+            setTimeout(() => URL.revokeObjectURL(e.href), 1e3);
+        }),
+          document.getElementById("log-file").addEventListener("change", async (t) => {
+            const e = t.target.files[0];
+            if (((t.target.value = ""), e))
+              try {
+                const t = JSON.parse(await e.text());
+                if ("phaonay" !== t.game || !t.rounds?.length || !t.roster?.length)
+                  throw new Error("Không phải log Pháo Nảy");
+                if (1 !== t.version) throw new Error("Log khác phiên bản mã nguồn");
+                if (
+                  !(function ({ roster: t, rounds: e }) {
+                    const n = (t, e) =>
+                        Array.isArray(t) && t.length === e && t.every(Number.isFinite),
+                      o = (t, e) =>
+                        Array.isArray(t) &&
+                        t.length === e &&
+                        t.every((t) => "string" == typeof t && 9 === t.length),
+                      r = t.length;
+                    return (
+                      Array.isArray(t) &&
+                      r >= 2 &&
+                      r <= C.length &&
+                      t.every((t) => "string" == typeof t?.name) &&
+                      Array.isArray(e) &&
+                      e.every(
+                        (t) =>
+                          t &&
+                          Number.isFinite(t.round) &&
+                          o(t.h, 10) &&
+                          o(t.v, 10) &&
+                          Array.isArray(t.start) &&
+                          3 === t.start.length &&
+                          t.start.every((t) => n(t, r)) &&
+                          Array.isArray(t.tanks) &&
+                          t.tanks.length === r &&
+                          t.tanks.every((t) => n(t, 3)) &&
+                          Array.isArray(t.result) &&
+                          "string" == typeof t.check &&
+                          Array.isArray(t.ticks) &&
+                          t.ticks.every(
+                            (t) =>
+                              Array.isArray(t) &&
+                              t[0] >= 1 &&
+                              Array.isArray(t[1]) &&
+                              t[1].length === r &&
+                              t[1].every((t) => n(t, 5)),
+                          ),
+                      )
+                    );
+                  })(t)
+                )
+                  throw new Error("File log bị hỏng hoặc thiếu dữ liệu");
+                w(),
+                  me(),
+                  (lt = { log: t, i: -1, run: 0, left: 0 }),
+                  (S = t.roster),
+                  ($ = t.botVsBot),
+                  (z = t.totalRounds),
+                  (H = null),
+                  (h.style.display = "none"),
+                  (u.textContent = "BẮT ĐẦU CHƠI"),
+                  document.getElementById("app").classList.add("bvb"),
+                  d.classList.add("hidden"),
+                  (De.textContent = ""),
+                  te();
+              } catch (t) {
+                De.textContent = `Không phát được: ${t.message}`;
+              }
+          });
+        // Playback speed button: 1x, 2x, 4x, 8x.
+        const He = document.getElementById("btn-speed");
+        let Ve = 1;
+        He.addEventListener("click", () => {
+          (Ve = Ve >= 8 ? 1 : 2 * Ve), (He.textContent = Ve + "×");
+        }),
+          Nt(),
+          (ft = [jt(0, 7, 1), jt(1, 1, 7)]),
+          ee(),
+          ae(),
+          // Inside a Worker: simulate only. Otherwise: run the render loop.
+          Ht
+            ? (function () {
+                const t = new Set();
+                self.onmessage = ({ data: e }) => {
+                  const n = [];
+                  console.error = (t, e) => n.push(`Lỗi ở ${t}: ${e?.message || e}`);
+                  for (const n of e.sources)
+                    t.has(n) ||
+                      (t.add(n),
+                      new Function("PhaoNay", n)({
+                        registerBot: (t, e) => self.PhaoNay.registerBot(t, e, !0),
+                      }));
+                  (qt = !0),
+                    ($ = !0),
+                    (lt = rt = null),
+                    ({ roster: S, totalRounds: z, round: F } = e),
+                    ([j, q, U] = e.stats),
+                    te();
+                  for (let t = 1; "playing" === D || "dying" === D; t++)
+                    be(Re),
+                      t % 300 == 0 && self.postMessage({ key: e.key, seconds: Math.floor(t * Re) });
+                  self.postMessage({ key: e.key, rec: at, end: [j, q, U], errors: n });
+                };
+              })()
+            : requestAnimationFrame(function t(e) {
+                Pe || (Pe = e),
+                  // While paused no time accumulates, so the game freezes (it still renders).
+                  isCheatPaused() ||
+                    ($e += Math.min(0.1, (e - Pe) / 1e3) * (je?.slow && ne() ? 0.5 : 1)),
+                  (Pe = e);
+                const n = !!lt || $ || (ft[0] && !ft[0].alive),
+                  o = n ? "" : "none";
+                He.style.display !== o && (He.style.display = o);
+                const r = n ? Ve : 1;
+                let a = Math.floor($e / Re);
+                $e -= a * Re;
+                const l = performance.now();
+                for (a *= r; a > 0 && performance.now() - l < 25; a--) be(Re);
+                Ut || Te(), requestAnimationFrame(t);
+              });
+      })();
+    </script>
+    <script data-game>
+      PhaoNay.registerBot("hunter", {
+        name: "Hunter",
+        create(t) {
+          const e = 0.05;
+          let stuck = 0, // seconds spent standing still
+          n = null,
+            a = 0,
+            r = 0.3,
+            l = 0,
+            c = null,
+            s = 0,
+            o = 0,
+            i = 0;
+          const f = (t) => Math.atan2(Math.sin(t), Math.cos(t)),
+            u = (t, e = 1) => ({ moveX: Math.cos(t) * e, moveY: Math.sin(t) * e });
+          function h(n, a, r) {
+            const l = t.hitRadius(r, a.r) + r * a.margin,
+              c = Math.min(n.length, a.pts.length);
+            for (let r = 1; r < c; r++)
+              if (!(r * e <= a.grace) && t.segmentHits(a.pts[r - 1], a.pts[r], n[r], l)) return r;
+            return 1 / 0;
+          }
+          const m = (t, e, n) => e.reduce((e, a) => Math.min(e, h(t, a, n)), 1 / 0);
+          function p() {
+            const t = [{}, { reverse: !0 }];
+            for (let e = 0; e < 16; e++) t.push(u((e * Math.PI) / 8));
+            return t;
+          }
+          function g(n, a, r) {
+            const l = { pts: a.pts, r: a.r, grace: 0.09, margin: 0.4 };
+            if (h(Array(25).fill(n), l, n.r) !== 1 / 0) return !1;
+            const c = r.concat(l);
+            return p().some((a) => m(t.predictTank(n, a, 80, e), c, n.r) === 1 / 0);
+          }
+          function M(n, a, r) {
+            const l = t.muzzle({ x: n.x, y: n.y, r: n.r, angle: a });
+            return { pts: t.traceBullet(l, r, e), r: l.r, m: l };
+          }
+          function d(e, n, a, r) {
+            const l = M(e, a, 1.8),
+              c = t.segmentHits(e, l.m, n, t.hitRadius(n.r, l.r));
+            let s = 0,
+              o = 0;
+            for (const t of r) {
+              const e = c ? 0 : h(t.route, { pts: l.pts, r: l.r, grace: 0, margin: 0 }, n.r);
+              e !== 1 / 0 && (o++, (s += t.w * (1 - (0.4 * e) / 36)));
+            }
+            return o >= Math.min(3, r.length) ? s + 4 : s;
+          }
+          // Danger map: every bullet's position at each future step is known, so search for a
+          // chain of moves (0.25 s each, up to 2.5 s) that is never where a bullet is at that time.
+          function escape(me, bullets) {
+            const moves = p().filter((_, i) => i < 2 || i % 2 === 0),
+              q = t.cellSize / 5;
+            let beam = [{ pose: me, first: null, room: 0 }],
+              best = null,
+              depth = 0;
+            for (let k = 0; k < 40; k += 5) {
+              const next = new Map();
+              for (const node of beam)
+                for (const move of moves) {
+                  const path = t.predictTank(node.pose, move, 5, e),
+                    end = path[5];
+                  let room = 3 * me.r,
+                    hit = !1;
+                  for (const b of bullets) {
+                    const reach = t.hitRadius(me.r, b.r) + 0.15 * me.r,
+                      far = reach + 4 * me.r;
+                    const from = b.pts[k];
+                    if (!from || Math.abs(from.x - end.x) > far + t.cellSize || Math.abs(from.y - end.y) > far + t.cellSize)
+                      continue;
+                    for (let j = 1; j <= 5 && k + j < b.pts.length; j++)
+                      if ((k + j) * e > b.grace && t.segmentHits(b.pts[k + j - 1], b.pts[k + j], path[j], reach)) {
+                        hit = !0;
+                        break;
+                      }
+                    if (hit) break;
+                    const last = b.pts[Math.min(k + 5, b.pts.length - 1)];
+                    room = Math.min(room, Math.hypot(last.x - end.x, last.y - end.y));
+                  }
+                  if (hit) continue;
+                  const key = `${Math.round(end.x / q)},${Math.round(end.y / q)},${Math.round(end.angle * 2)}`,
+                    old = next.get(key);
+                  (!old || room > old.room) &&
+                    next.set(key, { pose: { x: end.x, y: end.y, angle: end.angle, r: me.r }, first: node.first || move, room });
+                }
+              if (!next.size) break;
+              beam = [...next.values()].sort((a, b) => b.room - a.room).slice(0, 14);
+              (best = beam[0].first), (depth = k + 5);
+            }
+            return { act: best, safe: depth };
+          }
+          const y = (e) => (e.ammo > 0 ? 0 : e.reload); // seconds until it can shoot again
+          return {
+            update({ me: x, enemy: v, enemies: w, bullets: b, endsIn: z }, S) {
+              const I =
+                v.alive &&
+                0 === x.ammo &&
+                y(
+                  x,
+                  b.filter((t) => t.mine),
+                ) +
+                  0.6 >
+                  y(
+                    v,
+                    b.filter((t) => t.owner === v.id),
+                  );
+              (a -= S), (r -= S);
+              const O = b.map((n) => ({
+                  pts: t.traceBullet(n, 4, e),
+                  r: n.r,
+                  grace: n.mine ? n.grace : 0,
+                  margin: 0.2,
+                  mine: n.mine,
+                })),
+                T = w
+                  .filter((t) => t.ammo > 0 || I)
+                  .flatMap((t) => [-0.1, 0, 0.1].map((e) => M(t, t.angle + e, 1.1)));
+              (o -= S), (i -= S), (s -= S);
+              const k = x.ammo > 0 && 0 === v.ammo;
+              k && (c = null),
+                !c &&
+                  !k &&
+                  (I || o <= 0) &&
+                  i <= 0 &&
+                  v.alive &&
+                  ((i = 0.25),
+                  (c = (function (e, n, a, r) {
+                    const l = t.gridSize,
+                      c = ([t, e]) => t * l + e,
+                      s = Array(l * l).fill(0),
+                      o = (e, n) =>
+                        e.forEach((a, r) => {
+                          const l = c(t.cellOf(a));
+                          s[l] = Math.max(s[l], n * (1 - (0.6 * r) / e.length));
+                        });
+                    if (n.ammo > 0 || r)
+                      for (let t = 0; t < 24; t++) o(M(n, (t * Math.PI) / 12, 1.2).pts, 1);
+                    a.forEach((t) => o(t.pts.slice(0, 30), 1.4));
+                    const i = t.distanceMap(...t.cellOf(n)),
+                      f = e.ammo <= 1 && n.ammo >= 2,
+                      u = (e) => {
+                        const n = t.neighbors(...e).length,
+                          a = i[e[0]][e[1]];
+                        return (
+                          1.6 * s[c(e)] +
+                          (n <= 1 ? 1.4 : 2 === n ? 0.3 : 0) +
+                          Math.max(0, 4 - a) * (f ? 0.6 : 0.25)
+                        );
+                      },
+                      h = t.cellOf(e),
+                      m = u(h);
+                    if (!r && m < (f ? 2.2 : 2.7)) return null;
+                    const p = c(t.cellOf(n)),
+                      g = [{ cell: h, path: [] }],
+                      d = new Set([c(h), p]);
+                    let y = null;
+                    for (let e = 0; e < g.length; e++) {
+                      const { cell: n, path: a } = g[e];
+                      if (a.length) {
+                        const t = u(n) + 0.25 * a.length - (r ? 0.3 * i[n[0]][n[1]] : 0);
+                        t < (r ? m - 0.3 * i[h[0]][h[1]] : m - 0.9) &&
+                          (!y || t < y.value) &&
+                          (y = { value: t, path: a });
+                      }
+                      if (!(a.length >= 6))
+                        for (const e of t.neighbors(...n))
+                          d.has(c(e)) || (d.add(c(e)), g.push({ cell: e, path: [...a, e] }));
+                    }
+                    return y && y.path;
+                  })(x, v, O, I)),
+                  c && (s = 2.5));
+              let P = c
+                ? (function (e) {
+                    const [n, a] = t.cellOf(e),
+                      r = c.findIndex(([t, e]) => t === n && e === a);
+                    return (
+                      r >= 0 && (c = c.slice(r + 1)),
+                      c.length
+                        ? { x: (c[0][1] + 0.5) * t.cellSize, y: (c[0][0] + 0.5) * t.cellSize }
+                        : null
+                    );
+                  })(x)
+                : null;
+              c && (!P || s <= 0 || !v.alive) && ((c = null), (P = null), (o = 1.5)),
+                P ||
+                  !v.alive ||
+                  I ||
+                  (P = (function (e, n) {
+                    const [a, r] = t.cellOf(n),
+                      l = t.distanceMap(a, r);
+                    let [c, s] = t.cellOf(e);
+                    if (l[c][s] <= 1) return null;
+                    const o = t.neighbors(c, s).sort((t, e) => l[t[0]][t[1]] - l[e[0]][e[1]])[0];
+                    return (
+                      o && ([c, s] = o), { x: (s + 0.5) * t.cellSize, y: (c + 0.5) * t.cellSize }
+                    );
+                  })(x, v));
+              const B = p().map((n, a) => {
+                  const r = t.predictTank(x, n, 24, e),
+                    c = Math.min(m(r, O, x.r), 25);
+                  let s = 0;
+                  for (const e of [4, 10, 16])
+                    for (const n of T) {
+                      const a = n.pts.findIndex(
+                        (a, l) =>
+                          l > 0 &&
+                          t.segmentHits(n.pts[l - 1], a, r[e], 1.2 * t.hitRadius(x.r, n.r)),
+                      );
+                      a > 0 && (s += 1 - a / n.pts.length);
+                    }
+                  const o = r[5];
+                  return {
+                    act: n,
+                    i: a,
+                    safe: c,
+                    exposed: s,
+                    gap: P ? Math.hypot(P.x - r[11].x, P.y - r[11].y) : 0,
+                    score:
+                      100 * c -
+                      12 * s -
+                      ((P ? Math.hypot(P.x - o.x, P.y - o.y) : Math.hypot(x.x - o.x, x.y - o.y)) /
+                        t.cellSize) *
+                        10 +
+                      (a === l ? 2 : 0),
+                  };
+                }),
+                H = B.reduce((t, e) => (e.score > t.score ? e : t)),
+                L = B[0];
+              if (
+                (a <= 0 &&
+                  ((a = 0.1),
+                  (n =
+                    v.alive && x.canFire && r <= 0 && null === z &&
+                  t.distanceMap(...t.cellOf(v))[t.cellOf(x)[0]][t.cellOf(x)[1]] <= 6
+                      ? (function (e, n, a, r, l) {
+                          const c = [e.angle, Math.atan2(n.y - e.y, n.x - e.x)];
+                          for (let t = 0; t < 72; t++) c.push((t * Math.PI) / 36);
+                          const s = Math.max(l, e.ammo <= 1 && n.ammo > 0 ? 2 : e.ammo > 6 ? 0.6 : 0.8),
+                            o = c
+                              .map((t) => ({ a: t, s: d(e, n, t, a) }))
+                              .filter((t) => t.s >= s)
+                              .sort(
+                                (t, n) =>
+                                  n.s -
+                                  0.2 * Math.abs(f(n.a - e.angle)) -
+                                  (t.s - 0.2 * Math.abs(f(t.a - e.angle))),
+                              )
+                              .slice(0, 8)
+                              .find((n) => g(e, M(e, n.a, t.bulletLife), r));
+                          return o ? o.a : null;
+                        })(
+                          x,
+                          v,
+                          (function (n, a) {
+                            const r = Math.hypot(n.vx, n.vy) > 0.3 * t.cellSize;
+                            return [
+                              { act: u(n.angle), w: 3 },
+                              { act: { reverse: !0 }, w: 2 },
+                              { act: {}, w: r ? 1 : 2.5 },
+                              ...[-1, 1].map((t) => ({
+                                act: u(n.angle + (t * Math.PI) / 2),
+                                w: 0.6,
+                              })),
+                            ].map((r) => {
+                              const l = t.predictTank(n, r.act, 36, e),
+                                c = l[l.length - 1];
+                              return (
+                                (void 0 !== r.act.moveX || r.act.reverse) &&
+                                  Math.hypot(c.x - n.x, c.y - n.y) < n.r &&
+                                  (r.w = 0),
+                                a.some((t) => h(l, t, n.r) !== 1 / 0) && (r.w *= 0.15),
+                                { route: l, w: r.w }
+                              );
+                            });
+                          })(
+                            v,
+                            O.filter((t) => t.mine),
+                          ),
+                          O,
+                          c ? 4 : 0,
+                        )
+                      : null)),
+                null !== n && L.safe > 14)
+              ) {
+                if (Math.abs(f(n - x.angle)) > 0.02) return u(n, 0.2);
+                if (((n = null), g(x, M(x, x.angle, t.bulletLife), O)))
+                  return (r = x.ammo > 3 ? 0.22 : 0.35), { fire: !0 };
+              }
+              l = H.i;
+              // no single move stays safe for 1.2 s: search the danger map
+              if (H.safe <= 24) {
+                const way = escape(x, O);
+                if (way.act && way.safe > H.safe) return way.act;
+              }
+              // Standing still too long: take the safe move that gets closest to the next waypoint
+              const idle = !H.act.moveX && !H.act.moveY && !H.act.reverse;
+              stuck = idle && P ? stuck + S : 0;
+              if (stuck > 0.5) {
+                const go = B.slice(2).filter((o) => o.safe >= H.safe);
+                if (go.length) return go.reduce((a, o) => (o.gap < a.gap ? o : a)).act;
+              }
+              return H.act;
+            },
+          };
+        },
+      });
+    </script>
+  </body>
+</html>

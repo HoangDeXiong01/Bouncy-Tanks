@@ -1,0 +1,82 @@
+# Bouncy Tanks
+
+A top-down tank duel in a 9×9 maze where bullets ricochet off the walls. Built for phones and designed around **Bot vs Bot** battles: write a bot, import it and watch it fight. You can also play against a bot yourself.
+
+## Features
+
+- **Bot vs Bot** (up to 4 bots) and **Player vs Bot**
+- Built-in bot, **Hunter**, plus import of your own `.js` bots
+- 5, 10 or endless rounds, playback speed 1× to 8×
+- Match logs: export and replay
+- English and Vietnamese
+- Cheat menu (Player vs Bot only; it pauses the game)
+
+## Rules
+
+| Item | Value |
+|---|---|
+| Magazine | 10 shots, then a 3 s reload |
+| Bullet | 3.42 cells/s, lives 10 s, bounces off walls |
+| Tank | 2.19 cells/s forward and reverse, turns 240°/s |
+| Round | Last tank standing scores. Your own bullets can kill you |
+| Time limit | 90 s draw when no human player is alive |
+| Champion | Round wins, then kills, then fewest suicides |
+
+## Controls
+
+Left joystick: the inner ring turns, the outer ring drives. Buttons: **FIRE** and **REV**.
+
+## Writing a bot
+
+Open **Bot library / Import** in the game and download the bot guide, which documents the whole API.
+
+```js
+PhaoNay.registerBot("my_bot", {
+  name: "My Bot",
+  create(api) {
+    return {
+      update(view, dt) {
+        return { moveX: 0, moveY: 0, reverse: false, fire: false };
+      },
+    };
+  },
+});
+```
+
+Imported bots have full access to the page, so only import files you trust. They are cleared when the app restarts.
+
+## Building the Android app
+
+The app uses [Capacitor](https://capacitorjs.com/) and runs on Android 8.0 or newer. Go to **Actions > Android build > Run workflow**:
+
+| Input | Meaning |
+|---|---|
+| `version_name` | Shown to users, e.g. `1.0.0` |
+| `version_code` | Positive integer, higher for every store upload |
+| `release` | Signed APK and AAB. Unchecked: debug APK |
+| `publish` | Create GitHub Release `v<version_name>`; debug builds are marked as pre-releases |
+
+Files are always attached to the workflow run as artifacts.
+
+Debug builds need no secrets: Android signs them with a temporary debug key, so a new debug build may require uninstalling the old one first.
+
+### Release signing (once)
+
+```bash
+keytool -genkeypair -v -keystore release.keystore -alias bouncytanks -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 release.keystore   # macOS: base64 -i release.keystore
+```
+
+Add these under **Settings > Secrets and variables > Actions**: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Back up the keystore and never commit it.
+
+## Project layout
+
+| Path | Purpose |
+|---|---|
+| `www/Phao_Nay.html` | The whole game |
+| `www/native.js` | File export and Android Back button |
+| `assets/` | Icon and splash sources (SVG) |
+| `scripts/configure-android.mjs` | Patches the generated Android project |
+| `.github/` | Build workflow and Dependabot |
+
+The `android/` folder is generated on every build and is not committed.

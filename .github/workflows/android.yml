@@ -1,0 +1,114 @@
+name: Android build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "versionName (e.g. 1.0.0)"
+        required: true
+        default: "1.0.0"
+      version_code:
+        description: "versionCode (positive integer, must increase for each store upload)"
+        required: true
+        default: "1"
+      release:
+        description: "Signed release build (unchecked = debug)"
+        type: boolean
+        default: false
+      publish:
+        description: "Publish a GitHub Release with the built files (debug builds become pre-releases)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # needed to create GitHub Releases
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_NAME: ${{ inputs.version_name }}
+      VERSION_CODE: ${{ inputs.version_code }}
+      BUILD_TYPE: ${{ inputs.release && 'release' || 'debug' }}
+    steps:
+      - name: Validate inputs
+        run: |
+          [[ "$VERSION_CODE" =~ ^[1-9][0-9]*$ ]] || { echo "::error::versionCode must be a positive integer"; exit 1; }
+          [[ "$VERSION_NAME" =~ ^[0-9A-Za-z._-]+$ ]] || { echo "::error::Invalid versionName"; exit 1; }
+
+      - uses: actions/checkout@v7
+
+      - name: Check that the release tag is free
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION_NAME" >/dev/null 2>&1; then
+            echo "::error::Release v$VERSION_NAME already exists. Use a new versionName."; exit 1
+          fi
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+
+      - run: npm install
+      - name: Generate the Android project
+        run: |
+          node scripts/configure-android.mjs
+          npx cap add android
+          npx --yes @capacitor/assets generate --android
+          node scripts/configure-android.mjs gradle
+
+      - name: Build debug APK
+        if: ${{ !inputs.release }}
+        working-directory: android
+        run: bash gradlew assembleDebug
+
+      - name: Build signed release APK and AAB
+        if: ${{ inputs.release }}
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Missing secret $v"; exit 1; }
+          done
+          export KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+          bash gradlew assembleRelease bundleRelease
+
+      - name: Collect output files
+        run: |
+          mkdir dist
+          base="bouncy-tanks-$VERSION_NAME-$VERSION_CODE-$BUILD_TYPE"
+          cp android/app/build/outputs/apk/$BUILD_TYPE/*.apk "dist/$base.apk"
+          if [ "$BUILD_TYPE" = release ]; then
+            cp android/app/build/outputs/bundle/release/*.aab "dist/$base.aab"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bouncy-tanks-${{ env.BUILD_TYPE }}-${{ inputs.version_name }}-${{ inputs.version_code }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          [ "$BUILD_TYPE" = debug ] && flags+=(--prerelease)
+          gh release create "v$VERSION_NAME" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "Bouncy Tanks $VERSION_NAME" \
+            --notes "versionCode $VERSION_CODE, $BUILD_TYPE build." \
+            --generate-notes "${flags[@]}"
