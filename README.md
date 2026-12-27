@@ -5,12 +5,12 @@ A top-down tank duel in a 9×9 maze where bullets ricochet off the walls, with f
 ## Features
 
 - **Bot vs Bot** (up to 4 bots) and **Player vs Bot**
-- **Pickups** for players and bots: guided missile, frag shell, laser, electric field
+- **Pickups** for players and bots: guided missile, frag shell, laser, magnetic mine
 - Built-in bot, **Hunter**, plus import of your own `.js` bots
 - 5, 10 or endless rounds, playback speed 1× to 8×
 - Match logs: export and replay
 - English and Vietnamese
-- Cheat menu (Player vs Bot only; it pauses the game)
+- Cheat menu (Player vs Bot only; it pauses the game), including giving or cancelling pickups for either side
 
 ## Rules
 
@@ -32,7 +32,11 @@ A crate appears after 4 s, then every 6–9 s, with at most 2 on the field. Driv
 | Guided missile (RC) | You steer it for up to 5 s while your tank stands still | Detonate |
 | Frag | A bouncing shell, up to 5 s, that bursts into 16 shards | Detonate |
 | Laser | 0.6 s charge without moving, then a beam that bounces 4 times | Cancel (item lost) |
-| Electric field | 4 s aura that kills through walls | Switch off |
+| Magnetic mine | A 3 s speed boost, then a mine that arms, pulls enemies in and explodes. Up to 2 per tank | Drop the mine (automatic after 3 s) |
+
+Missiles, frag shells, laser beams and mines are drawn in their owner’s colour.
+
+**Beating a mine:** bullets cannot set it off. Bait it with your tank and get clear before it blows. A mine never triggers on its owner, but its blast can still kill them.
 
 ## Controls
 
@@ -55,7 +59,7 @@ PhaoNay.registerBot("my_bot", {
 });
 ```
 
-**Updating an older bot:** `view` now lists crates and missiles, and each tank reports its `weapon` and item state. `fire` also uses, detonates or cancels items, so a bot that holds `fire` can waste them.
+**Updating an older bot:** `view` now lists crates, missiles and mines, and each tank reports its `weapon` and item state. The electric field has been replaced by the magnetic mine (`fieldTime` is gone; use `mineBoost` and `view.mines`). `fire` also uses, detonates or cancels items, so a bot that holds `fire` can waste them.
 
 Imported bots have full access to the page, so only import files you trust. They are cleared when the app restarts.
 
