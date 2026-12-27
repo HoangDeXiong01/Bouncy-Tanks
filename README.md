@@ -1,10 +1,11 @@
 # Bouncy Tanks
 
-A top-down tank duel in a 9×9 maze where bullets ricochet off the walls. Built for phones and designed around **Bot vs Bot** battles: write a bot, import it and watch it fight. You can also play against a bot yourself.
+A top-down tank duel in a 9×9 maze where bullets ricochet off the walls, with four pickups that change the fight. Built for phones and designed around **Bot vs Bot** battles: write a bot, import it and watch it fight. You can also play against a bot yourself.
 
 ## Features
 
 - **Bot vs Bot** (up to 4 bots) and **Player vs Bot**
+- **Pickups** for players and bots: guided missile, frag shell, laser, electric field
 - Built-in bot, **Hunter**, plus import of your own `.js` bots
 - 5, 10 or endless rounds, playback speed 1× to 8×
 - Match logs: export and replay
@@ -18,17 +19,28 @@ A top-down tank duel in a 9×9 maze where bullets ricochet off the walls. Built 
 | Magazine | 10 shots, then a 3 s reload |
 | Bullet | 3.42 cells/s, lives 10 s, bounces off walls |
 | Tank | 2.19 cells/s forward and reverse, turns 240°/s |
-| Round | Last tank standing scores. Your own bullets can kill you |
+| Round | Last tank standing scores. Your own bullets and blasts can kill you |
 | Time limit | 90 s draw when no human player is alive |
 | Champion | Round wins, then kills, then fewest suicides |
 
+## Pickups
+
+A crate appears after 4 s, then every 6–9 s, with at most 2 on the field. Drive over it to take it. A tank holds one item; press **FIRE** to use it.
+
+| Item | What it does | FIRE again |
+|---|---|---|
+| Guided missile (RC) | You steer it for up to 5 s while your tank stands still | Detonate |
+| Frag | A bouncing shell, up to 5 s, that bursts into 16 shards | Detonate |
+| Laser | 0.6 s charge without moving, then a beam that bounces 4 times | Cancel (item lost) |
+| Electric field | 4 s aura that kills through walls | Switch off |
+
 ## Controls
 
-Left joystick: the inner ring turns, the outer ring drives. Buttons: **FIRE** and **REV**.
+Left joystick: the inner ring turns, the outer ring drives. Buttons: **FIRE** and **REV**. While guiding a missile, the joystick steers it.
 
 ## Writing a bot
 
-Open **Bot library / Import** in the game and download the bot guide, which documents the whole API.
+Open **Bot library / Import** in the game and download the bot guide, which documents the whole API, including pickups.
 
 ```js
 PhaoNay.registerBot("my_bot", {
@@ -42,6 +54,8 @@ PhaoNay.registerBot("my_bot", {
   },
 });
 ```
+
+**Updating an older bot:** `view` now lists crates and missiles, and each tank reports its `weapon` and item state. `fire` also uses, detonates or cancels items, so a bot that holds `fire` can waste them.
 
 Imported bots have full access to the page, so only import files you trust. They are cleared when the app restarts.
 
