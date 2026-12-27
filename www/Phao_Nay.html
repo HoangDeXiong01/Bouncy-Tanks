@@ -389,18 +389,6 @@
         background: linear-gradient(160deg, #ec4899, #9d174d);
         font-size: 14px;
       }
-      .fire-btn.wpn-field {
-        background: linear-gradient(160deg, #22d3ee, #0e7490);
-        font-size: 12px;
-      }
-      .fire-btn.wpn-field-active {
-        background: linear-gradient(160deg, #06b6d4, #155e75);
-        font-size: 13px;
-        opacity: 0.96;
-        box-shadow:
-          0 0 18px rgba(6, 182, 212, 0.55),
-          inset 0 2px 4px rgba(0, 0, 0, 0.2);
-      }
       .fire-btn.wpn-charging {
         background: linear-gradient(160deg, #f472b6, #831843);
         font-size: 13px;
@@ -922,6 +910,9 @@
         margin-left: 4px;
         font-variant-numeric: tabular-nums;
       }
+      .fire-btn.wpn-mine { background: linear-gradient(160deg, #818cf8, #3730a3); font-size: 12.5px; }
+      .fire-btn.wpn-mine-boost { background: linear-gradient(160deg, #a855f7, #4338ca); font-size: 13px; animation: minepulse 0.42s ease-in-out infinite alternate; }
+      @keyframes minepulse { from { transform: scale(1); } to { transform: scale(1.06); } }
     </style>
   </head>
   <body>
@@ -947,9 +938,7 @@
               <button class="cheat-act-btn" type="button" data-give="laser">
                 <span aria-hidden="true">⚡</span><span>Laser</span>
               </button>
-              <button class="cheat-act-btn" type="button" data-give="field">
-                <span aria-hidden="true">◎</span><span>Điện trường</span>
-              </button>
+              <button class="cheat-act-btn" type="button" data-give="mine"><span aria-hidden="true">🧲</span><span>Mìn từ trường</span></button>
             </div>
           </div>
           <div class="opt-group">
@@ -964,9 +953,7 @@
               <button class="cheat-act-btn" type="button" data-give-bot="laser">
                 <span aria-hidden="true">⚡</span><span>Laser</span>
               </button>
-              <button class="cheat-act-btn" type="button" data-give-bot="field">
-                <span aria-hidden="true">◎</span><span>Điện trường</span>
-              </button>
+              <button class="cheat-act-btn" type="button" data-give-bot="mine"><span aria-hidden="true">🧲</span><span>Mìn từ trường</span></button>
             </div>
           </div>
           <div class="opt-group">
@@ -1175,7 +1162,7 @@
           </div>
           <div id="log-status" style="font-size: 12px; margin-top: 4px"></div>
           <div class="rules-box">
-            <strong>Luật chơi:</strong> Mê cung <strong>9×9</strong>, mỗi xe tối đa <strong>10 viên đạn</strong> nảy tường, tự bắn trúng là <strong>Tự sát</strong>. Có 4 mồi mà cả người và Bot đều nhặt được: <strong>➤ RC</strong>, <strong>✦ Súng nổ</strong>, <strong>⚡ Laser</strong> (bất động khi nạp 0.6s), <strong>◎ Điện trường</strong>.
+            <strong>Luật chơi:</strong> Mê cung <strong>9×9</strong>, mỗi xe tối đa <strong>10 viên đạn</strong> nảy tường, tự bắn trúng là <strong>Tự sát</strong>. Có 4 mồi mà cả người và Bot đều nhặt được: <strong>➤ RC</strong>, <strong>✦ Súng nổ</strong>, <strong>⚡ Laser</strong> (bất động khi nạp 0.6s), <strong>🧲 Mìn từ trường</strong>.
           </div>
         </div>
       </div>
@@ -1209,7 +1196,7 @@ Vào menu > Kho Bot > Chọn file, rồi chọn Bot ở 4 ô. Bot đã nhập m�
 
 ## 2. Lệnh trả về
 - `moveX`, `moveY` (-1..1): hướng muốn đi. Độ lớn <= 0.14: đứng yên. Trên 0.14 và dưới 0.34: chỉ xoay. Từ 0.34: xoay và chạy.
-- Hướng muốn đi lệch quá 97 độ so với thân xe thì xe chạy lùi trong lúc xoay.
+- Hướng muốn đi lệch quá 97 độ so với thân xe thì xe chạy lùi trong lúc thân vẫn xoay dần VỀ hướng đó.
 - `reverse: true`: lùi theo thân xe (vẫn xoay theo moveX, moveY nếu có).
 - `fire: true`: bắn theo góc thân xe, SAU khi đã di chuyển trong khung hình đó. `fire` không cần nhả: khung nào còn `true` và `canFire` thì tác dụng tiếp.
 
@@ -1217,7 +1204,7 @@ Vào menu > Kho Bot > Chọn file, rồi chọn Bot ở 4 ô. Bot đã nhập m�
 - `me`, `enemy` (địch gần nhất theo đường mê cung, có thể `alive: false`), `enemies` (địch còn sống).
 - Mỗi xe: `id, x, y, vx, vy, angle, r, alive, ammo, canFire`.
 - `time` (giây từ đầu ván), `timeLeft` (còn lại trước khi xử hòa, `null` nếu không giới hạn), `endsIn` (sau khi phân thắng bại, còn bao lâu hết ván), `startLock`, `scores`.
-- `canFire`: `fire` lúc này có tác dụng (bắn đạn thường, hoặc dùng, kích nổ, hủy, tắt item).
+- `canFire`: `fire` lúc này có tác dụng (bắn đạn thường, hoặc dùng, kích nổ, hủy, đặt mìn).
 - Mỗi xe còn có `cooldown` (giây còn lại trước phát bắn kế) và `reload` (giây còn lại để nạp đạn).
 - `bullets`: `x, y, vx, vy, r, life, grace, mine, owner`.
 - Toạ độ tính bằng pixel, y hướng xuống. Góc tính bằng radian, 0 là sang phải. Mỗi ô luôn là 50 đơn vị, không phụ thuộc màn hình.
@@ -1229,7 +1216,7 @@ Vào menu > Kho Bot > Chọn file, rồi chọn Bot ở 4 ô. Bot đã nhập m�
 - `distanceMap(r, c)` → `dist[hàng][cột]`, số bước tới ô (r, c)
 - `muzzle({x, y, r, angle})` → viên đạn nếu bắn từ tư thế đó
 - `traceBullet(bullet, giây, step)` → `[{x, y}]`, phần tử k ứng với k*step giây, có tính nảy; mỗi điểm thêm `vx, vy, bounces`
-- `predictTank(pose, lệnh, sốBước, step)` → vị trí dự đoán `{x, y, angle}`, dài sốBước + 1
+- `predictTank(pose, lệnh, sốBước, step)` → vị trí dự đoán `{x, y, angle}`, dài sốBước + 1; `pose.mineBoost > 0` thì đã tính tăng tốc
 - `raycast(a, b, bánKính)` → `null` hoặc `{t, x, y, nx, ny}` tại chỗ chạm tường đầu tiên
 - `hasLineOfSight(a, b, bánKính)` → `true` nếu không bị tường chắn
 - `walls()` → các khối tường `{x1, y1, x2, y2}`
@@ -1253,16 +1240,30 @@ Hộp xuất hiện sau 4 s, rồi mỗi 6–9 s, tối đa 2. Xe tới gần t�
 | `laser` | `laserCharge == 0` | `laserCharge > 0`: xe đứng yên, không xoay | hủy, mất item |
 | `frag` | `frag == false` | `frag = {x, y, vx, vy, life}` | kích nổ (sau khi bắn 0.15 s) |
 | `rc` | `rc == false` | `rc = {x, y, angle, life}`, xe đứng yên | kích nổ (sau 0.28 s) |
-| `field` | `fieldTime == 0` | `fieldTime > 0`, xe đi và xoay bình thường | tắt |
+| `mine` | `mineBoost == 0` | `mineBoost > 0`: chạy và xoay nhanh x1.4 | đặt mìn tại chỗ (hết 3 s tự đặt) |
 
-Sau khi bắt đầu dùng, hãy trả `fire: false` cho tới khi thật sự muốn kích nổ/hủy/tắt, nếu không lệnh sau 0.17 s sẽ làm mất item. Khi item đang chạy không bắn được đạn thường.
+Sau khi bắt đầu dùng, hãy trả `fire: false` cho tới khi thật sự muốn kích nổ/hủy/đặt mìn, nếu không lệnh sau 0.17 s sẽ làm mất item. Khi item đang chạy không bắn được đạn thường.
 - `laser`: nạp 0.6 s rồi tia bắn theo góc xe lúc bắt đầu nạp, dài 11 ô, nảy 4 lần, trúng cả mình. Trúng khi tia cách tâm xe dưới khoảng `r + 4`.
 - `frag`: đạn nảy tường, chạm xe là nổ, tự nổ sau 5 s. Nổ: lõi chết trong `fragBlast + r`; 16 mảnh bay khoảng 2.3 ô, góc ngẫu nhiên, không nảy, trúng cả mình.
 - `rc`: 2.45 ô/s, sống 5 s, nảy tường. `moveX, moveY` là hướng tuyệt đối muốn tên lửa quay tới (xoay tối đa 5 rad/s). Chạm xe hoặc hết giờ là nổ; chết trong `rcBlast + r`, kể cả mình.
-- `field`: 4 s, địch chết khi tâm cách tâm bạn dưới `fieldRadius + 0.94 * r`, xuyên tường, không hại mình.
+- `mine`: mìn kích hoạt sau 0.7 s. Địch có tâm cách mìn dưới `mineDetect + r` bị khóa và hút (`minePull`), nổ sau 0.7 s hoặc khi chạm mìn; đã khóa thì rời vùng vẫn nổ. Chết trong `mineBlast + r`, kể cả chủ mìn. Đạn không kích được mìn. Mỗi xe tối đa 2 quả, tồn tại đến hết ván. Đặt quả thứ 3 thì quả cũ nhất biến mất; chủ chết mìn vẫn còn. Phát hiện và nổ xuyên tường, nhưng lực hút bị tường chặn.
 
-Trong `view`: `items` = `[{type, x, y}]`; `missiles` = `[{x, y, angle, speed, r, life, owner, mine}]`; mỗi xe (cả địch) có `weapon` (`normal|laser|frag|rc|field`), `laserCharge`, `fieldTime` (giây còn lại), `rc`, `frag`; mỗi đạn có `kind` (`bullet|frag|shrapnel`), `noBounce` (chạm tường là mất).
-API `api.items` (pixel, giây): `fieldRadius, fieldDuration, laserCharge, rcSpeed, rcLife, rcTurn, rcBlast, fragLife, fragBlast, shardCount, shardSpeed, shardLife`. `api.traceLaser({x, y, angle})` → `[{x, y}]`, điểm đầu và các điểm gãy; kiểm tra từng đoạn bằng `segmentHits`.
+Trong `view`: `mines` = `[{x, y, owner, mine, armed, locked, fuse, armIn}]`; `items` = `[{type, x, y}]`; `missiles` = `[{x, y, angle, speed, r, life, owner, mine}]`; mỗi xe (cả địch) có `weapon` (`normal|laser|frag|rc|mine`), `laserCharge`, `mineBoost` (giây còn lại), `rc`, `frag`; mỗi đạn có `kind` (`bullet|frag|shrapnel`), `noBounce` (chạm tường là mất).
+API `api.items` (pixel, giây): `mineBoost, mineSpeed, mineArm, mineDetect, minePull, mineFuse, mineBlast, mineMax, laserCharge, rcSpeed, rcLife, rcTurn, rcBlast, fragLife, fragBlast, shardCount, shardSpeed, shardLife`. `api.traceLaser({x, y, angle})` → `[{x, y}]`, điểm đầu và các điểm gãy; kiểm tra từng đoạn bằng `segmentHits`.
+
+### Chi tiết thêm
+- `laserCharge`, `mineBoost`, `cooldown`, `reload`, `fuse` đều là số giây CÒN LẠI. `owner` là `id` của xe.
+- `muzzle` trả về `{x, y, vx, vy, r}`, chưa có `life`, `grace`: đạn thật có `life` = `bulletLife`, `grace` = 0.09 (giây chủ đạn còn được miễn). Đạn frag bay cùng tốc độ, cùng chỗ xuất phát, `life` = `fragLife`.
+- `traceBullet` không dừng khi chạm xe.
+- Tia laser gây chết tức thời, hình vẽ còn lại không gây hại. Lõi nổ Frag, RC, mìn xuyên tường; mảnh Frag thì không.
+- Tên lửa xuất phát theo góc thân xe, `speed` tính bằng pixel/s, đạn không bắn hạ được. Nổ xong xe đi lại ngay.
+- Gốc toạ độ (0, 0) ở góc trên trái: `cellOf(p)` = `[floor(y / cellSize), floor(x / cellSize)]`, tâm ô (r, c) là `((c + 0.5) * cellSize, (r + 0.5) * cellSize)`. `distanceMap` trả 999 cho ô không tới được.
+- `traceBullet` dừng khi hết `bullet.life` (thiếu thì 10 s); đạn `noBounce` dừng ở tường. `predictTank` nhận đúng dạng lệnh của `update` (cả `reverse`), có va tường, phần tử 0 là pose ban đầu.
+- `traceLaser` nhận tâm xe. Đoạn đầu bỏ qua khoảng `1.55 * r` sát xe bắn.
+- Trường `mine: true` nghĩa là của mình. `locked` không cho biết đang khóa ai. `fuse` bằng `mineFuse` khi chưa khóa; `armIn` là số giây còn lại để mìn kích hoạt.
+- `grace` của đạn là số giây miễn còn lại. Mảnh Frag: bán kính 0.044 ô, `grace` 0.035. Đạn Frag chạm xe theo cùng cách tính trúng của đạn thường.
+- Băng đạn chỉ nạp sau khi đã bắn đủ 10 viên, không tự hồi từng viên. `endsIn` là `null` khi ván chưa phân định. Hai xe đi xuyên nhau, không va chạm.
+- Mìn không bao giờ bị chủ kích hoạt. Địch chạm mìn đã kích hoạt khi tâm cách dưới `r + 0.17 ô + 3`. Mìn không kích nổ lẫn nhau.
 
 ## Kết quả ván (không bắt buộc)
 Thêm `end({ me, winner, won, deaths })` cạnh `update` để nhận kết quả; `deaths` là `[{id, by}]`. Muốn nhớ qua nhiều ván, khai báo biến bên ngoài `create`.
@@ -1300,14 +1301,14 @@ Menu > Bot library > Choose file, then pick the bot in one of the 4 slots. Impor
 
 ## 2. Return values
 - `moveX`, `moveY` (-1..1): desired direction. Magnitude <= 0.14: stand still. Above 0.14 and below 0.34: turn only. From 0.34: turn and drive.
-- If the direction is more than 97 degrees off the hull, the tank backs up while turning.
+- If the direction is more than 97 degrees off the hull, the tank backs up while the hull keeps turning TOWARDS that direction.
 - `reverse: true`: back up along the hull (still turns toward moveX, moveY if given).
 - `fire: true`: shoot along the hull angle, AFTER this frame's movement.
 
 ## 3. Input (`view`)
 - `me`, `enemy` (nearest by maze path, may be `alive: false`), `enemies` (living).
 - Each tank: `id, x, y, vx, vy, angle, r, alive, ammo, canFire, cooldown` (seconds until the next shot), `reload` (seconds left to refill).
-- `canFire`: `fire` would do something now (shoot, or use, detonate, cancel, switch off an item).
+- `canFire`: `fire` would do something now (shoot, or use, detonate, cancel, drop a mine).
 - `time` (seconds since round start), `timeLeft` (until a forced draw, `null` if unlimited), `endsIn` (time left once decided), `startLock`, `scores`.
 - `bullets`: `x, y, vx, vy, r, life, grace, mine, owner`.
 - Coordinates are pixels, y points down. Angles are radians, 0 is right. A cell is always 50 units.
@@ -1319,7 +1320,7 @@ Menu > Bot library > Choose file, then pick the bot in one of the 4 slots. Impor
 - `distanceMap(r, c)` → `dist[row][col]`, steps to cell (r, c)
 - `muzzle({x, y, r, angle})` → the bullet fired from that pose
 - `traceBullet(bullet, seconds, step)` → `[{x, y, vx, vy, bounces}]`, item k is at k*step seconds
-- `predictTank(pose, command, steps, step)` → `{x, y, angle}` list of length steps + 1
+- `predictTank(pose, command, steps, step)` → `{x, y, angle}` list of length steps + 1; accounts for the boost when `pose.mineBoost > 0`
 - `raycast(a, b, radius)` → `null` or `{t, x, y, nx, ny}` at the first wall hit
 - `hasLineOfSight(a, b, radius)` → `true` if no wall blocks
 - `walls()` → wall boxes `{x1, y1, x2, y2}`
@@ -1343,16 +1344,30 @@ Crates appear after 4 s, then every 6–9 s, at most 2. A tank takes one when wi
 | `laser` | `laserCharge == 0` | `laserCharge > 0`: tank cannot move or turn | cancel, item lost |
 | `frag` | `frag == false` | `frag = {x, y, vx, vy, life}` | detonate (0.15 s after launch) |
 | `rc` | `rc == false` | `rc = {x, y, angle, life}`, tank cannot move | detonate (after 0.28 s) |
-| `field` | `fieldTime == 0` | `fieldTime > 0`, tank drives normally | switch off |
+| `mine` | `mineBoost == 0` | `mineBoost > 0`: drives and turns 1.4× faster | drop the mine here (auto after 3 s) |
 
-After starting an item, return `fire: false` until you really want to detonate/cancel/switch off, or you lose it 0.17 s later. No normal shots while an item is running.
+After starting an item, return `fire: false` until you really want to detonate/cancel/drop, or you lose it 0.17 s later. No normal shots while an item is running.
 - `laser`: 0.6 s charge, then a beam along the angle held at the start: 11 cells, 4 bounces, can hit you. It hits within about `r + 4` of a tank centre.
 - `frag`: bouncing shell, bursts on contact or after 5 s. Core kills within `fragBlast + r`; 16 shards fly about 2.3 cells at random angles, no bounce, can hit you.
 - `rc`: 2.45 cells/s, 5 s, bounces. `moveX, moveY` give the absolute heading to turn towards (max 5 rad/s). Bursts on contact or timeout; kills within `rcBlast + r`, you included.
-- `field`: 4 s; an enemy dies when its centre is within `fieldRadius + 0.94 * r` of yours, through walls; harmless to you.
+- `mine`: arms after 0.7 s. An enemy within `mineDetect + r` is locked and pulled (`minePull`); it blows after 0.7 s or on contact, even if the target leaves. Kills within `mineBlast + r`, owner included. Bullets cannot set it off. Up to 2 per tank, lasting the round. A third mine removes your oldest; mines stay after their owner dies. Detection and blast go through walls, the pull does not.
 
-In `view`: `items` = `[{type, x, y}]`; `missiles` = `[{x, y, angle, speed, r, life, owner, mine}]`; every tank has `weapon` (`normal|laser|frag|rc|field`), `laserCharge`, `fieldTime` (seconds left), `rc`, `frag`; every bullet has `kind` (`bullet|frag|shrapnel`), `noBounce` (vanishes on a wall).
-`api.items` (pixels, seconds): `fieldRadius, fieldDuration, laserCharge, rcSpeed, rcLife, rcTurn, rcBlast, fragLife, fragBlast, shardCount, shardSpeed, shardLife`. `api.traceLaser({x, y, angle})` → `[{x, y}]`, start and corner points; test each segment with `segmentHits`.
+In `view`: `mines` = `[{x, y, owner, mine, armed, locked, fuse, armIn}]`; `items` = `[{type, x, y}]`; `missiles` = `[{x, y, angle, speed, r, life, owner, mine}]`; every tank has `weapon` (`normal|laser|frag|rc|mine`), `laserCharge`, `mineBoost` (seconds left), `rc`, `frag`; every bullet has `kind` (`bullet|frag|shrapnel`), `noBounce` (vanishes on a wall).
+`api.items` (pixels, seconds): `mineBoost, mineSpeed, mineArm, mineDetect, minePull, mineFuse, mineBlast, mineMax, laserCharge, rcSpeed, rcLife, rcTurn, rcBlast, fragLife, fragBlast, shardCount, shardSpeed, shardLife`. `api.traceLaser({x, y, angle})` → `[{x, y}]`, start and corner points; test each segment with `segmentHits`.
+
+### Details
+- `laserCharge`, `mineBoost`, `cooldown`, `reload`, `fuse` are all seconds REMAINING. `owner` is a tank `id`.
+- `muzzle` returns `{x, y, vx, vy, r}` without `life` or `grace`: a real bullet has `life` = `bulletLife`, `grace` = 0.09 (seconds its owner is immune). A frag shell has the same speed and origin, `life` = `fragLife`.
+- `traceBullet` does not stop at tanks.
+- The laser kills instantly; the drawn beam is harmless. Frag core, RC and mine blasts go through walls; frag shards do not.
+- A missile leaves along the hull angle, `speed` is in pixels/s, bullets cannot shoot it down. You can drive again as soon as it bursts.
+- The origin (0, 0) is the top-left corner: `cellOf(p)` = `[floor(y / cellSize), floor(x / cellSize)]`, the centre of cell (r, c) is `((c + 0.5) * cellSize, (r + 0.5) * cellSize)`. `distanceMap` gives 999 for unreachable cells.
+- `traceBullet` stops at `bullet.life` (10 s if missing); `noBounce` bullets stop at a wall. `predictTank` takes the same command shape as `update` (including `reverse`), collides with walls, and element 0 is the starting pose.
+- `traceLaser` takes the tank centre. The first segment ignores about `1.55 * r` next to the shooter.
+- `mine: true` means yours. `locked` does not say who is targeted. `fuse` equals `mineFuse` until locked; `armIn` is the seconds left until the mine arms.
+- A bullet's `grace` is the immunity time left. Frag shards: radius 0.044 cell, `grace` 0.035. A frag shell hits a tank by the same test as a normal bullet.
+- The magazine reloads only after all 10 shots; rounds do not come back one by one. `endsIn` is `null` while the round is undecided. Tanks pass through each other.
+- A mine is never set off by its owner. An enemy touches an armed mine when its centre is within `r + 0.17 cell + 3`. Mines do not set each other off.
 
 ## Round result (optional)
 Add `end({ me, winner, won, deaths })` next to `update`; `deaths` is `[{id, by}]`. To remember across rounds, declare variables outside `create`.
@@ -1368,11 +1383,10 @@ A bot that throws stands still for the round and the error shows in the Bot libr
   const DICT = {
     "Pháo Nảy 9×9 • Người vs Bot": "Bouncy Tanks 9×9 • Player vs Bot",
     "MENU CHEAT": "CHEAT MENU", "Tùy chọn Cheat": "Cheat options", "Hành động nhanh": "Quick actions",
-    "Lấy mồi ngay (bạn)": "Equip pickup (you)", "Cấp mồi cho Bot": "Give pickup to bot", "Hủy mồi đang dùng": "Cancel active pickup", "Của bạn": "Yours", "Của Bot": "Bot’s", "Súng nổ": "Frag", "Điện trường": "Shock Field",
+    "Lấy mồi ngay (bạn)": "Equip pickup (you)", "Cấp mồi cho Bot": "Give pickup to bot", "Hủy mồi đang dùng": "Cancel active pickup", "Của bạn": "Yours", "Của Bot": "Bot’s", "Mìn từ trường": "Magnetic mine", "ĐẶT MÌN": "DROP", "TĂNG TỐC": "BOOST", "Súng nổ": "Frag",
     "TÊN LỬA": "MISSILE", "SÚNG NỔ": "FRAG", "NỔ RC!": "DET RC!", "NỔ!": "BOOM!",
-    "ĐIỆN TRƯỜNG": "SHOCK FIELD", "HỦY ĐIỆN": "CANCEL", "BẤM HỦY": "TAP STOP",
-    "NẠP TIA": "CHARGING", "LÁI RC": "STEER RC", "BẤM 2 LẦN": "TAP TWICE", "NẠP 0.6S": "CHARGE 0.6S", "HỦY TIA": "CANCEL",
-    "Đang lái Tên lửa RC!": "Steering RC Missile!",
+    "MÌN": "MINE", "LÁI RC": "STEER RC", "BẤM 2 LẦN": "TAP TWICE", "NẠP 0.6S": "CHARGE 0.6S", "HỦY TIA": "CANCEL",
+    "Đang lái Tên lửa RC!": "Steering RC Missile!", "Đang tăng tốc 1.4×!": "Boosting 1.4×!",
     "Xóa hết đạn": "Clear bullets", "Tắt hết Cheat": "Reset cheats", "TIẾP TỤC CHƠI": "RESUME", "Đóng": "Close",
     "⏸ Game đang tạm dừng": "⏸ Game paused", "Bất tử": "God mode", "Đạn vô hạn": "Infinite ammo",
     "Đóng băng Bot": "Freeze bots", "Bot bất tử": "Immortal bots", "Hiện đường đạn": "Show bullet paths",
@@ -1392,7 +1406,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
     "Luật chơi:": "Rules:", "Mê cung": "A", ", mỗi xe tối đa": "maze, up to", "10 viên đạn": "10 bullets",
     "nảy tường, tự bắn trúng là": "that bounce; self-hit counts as", "Tự sát": "Suicide",
     ". Có 4 mồi mà cả người và Bot đều nhặt được:": ". There are 4 pickups that both players and bots can grab:",
-    "✦ Súng nổ": "✦ Frag", "(bất động khi nạp 0.6s),": "(immobilized for 0.6s charge),", "◎ Điện trường": "◎ Shock Field",
+    "✦ Súng nổ": "✦ Frag", "(bất động khi nạp 0.6s),": "(immobilized for 0.6s charge),", "🧲 Mìn từ trường": "🧲 Magnetic mine",
     "Đang tính trước ván…": "Precomputing round…", "Xóa": "Delete", "Xóa thật?": "Really delete?",
     "Có sẵn": "Built-in", "PHÁT LẠI BỊ LỆCH": "REPLAY OUT OF SYNC", "Hết lệnh trước khi ván kết thúc": "Inputs ran out before the round ended",
     "Xem lại": "Watch again", "CÙNG NỔ!!": "DOUBLE KO!!", "Chơi lại": "Play again", "HÒA CHUNG CUỘC! 🤝": "MATCH DRAW! 🤝",
@@ -1557,20 +1571,18 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               navigator.vibrate && navigator.vibrate(t);
             } catch (t) {}
         }
-        // ===== ITEMS (Mồi: RC, Súng nổ, Laser, Điện trường) =====
-        const ITEM_TYPES = ["rc", "frag", "laser", "field"];
+        // ===== ITEMS (Mồi: RC, Súng nổ, Laser, Mìn từ trường) =====
+        const ITEM_TYPES = ["rc", "frag", "laser", "mine"];
         const ITEM_META = {
           rc:    { color: "#16a34a", icon: "➤" },
           frag:  { color: "#ea580c", icon: "✦" },
           laser: { color: "#db2777", icon: "⚡" },
-          field: { color: "#06b6d4", icon: "◎" },
+          mine: { color: "#6366f1", icon: "🧲" },
         };
         const FRAG_LIFE = 5;            // Half of normal bullet life (10s)
         const FRAG_SHARDS = 16;         // Dense radial shrapnel burst
         const LASER_CHARGE = 0.6;       // Immobilized while charging (Photon Gun method)
         const LASER_MAX_BOUNCES = 4;
-        const FIELD_RADIUS_CELLS = 0.9; // bán kính điện trường (ô), xuyên tường
-        const FIELD_DURATION = 4;
         const SHARD_LIFE = 0.3, LASER_LEN = 11, RC_SPEED = 2.45, RC_LIFE = 5, RC_TURN = 5, RC_BLAST = 0.4, FRAG_BLAST = 0.38;
         let rngState = null; // seed lưu trong log ván để phát lại khớp
         const rnd = () => {
@@ -1580,10 +1592,22 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
         const itemsOn = () => rngState !== null;
+        // Mồi mang màu của xe chủ
+        const own = (id, alpha = 1) => (ft[id]?.color || "#64748b") + Math.round(255 * Math.max(0, Math.min(1, alpha))).toString(16).padStart(2, "0");
+        // Mìn từ trường
+        const MINE_BOOST = 3, MINE_SPEED = 1.4, MINE_ARM = 0.7, MINE_DETECT = 1, MINE_PULL = 1.2, MINE_FUSE = 0.7, MINE_RADIUS = 0.9, MINE_MAX = 2;
+        let mines = [];
+        const placeMine = (t) => {
+          t.mineBoost = 0;
+          t.cooldown = 0.25;
+          mines = mines.filter((m) => m.owner !== t.id).concat(mines.filter((m) => m.owner === t.id).slice(1 - MINE_MAX), { x: t.x, y: t.y, owner: t.id, arm: MINE_ARM, fuse: MINE_FUSE, lock: false, flash: 0 });
+          k(480, 210, 0.1, "square", 0.09);
+          k(920, 920, 0.06, "sine", 0.08);
+          ae();
+        };
         let powerups = [],
           rcMissiles = [],
           laserBeams = [],
-          electricArcs = [],
           puTimer = 4,
           animTime = 0;
         // A: registered bots; C: tank color palette.
@@ -1974,18 +1998,17 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             activeFrag: null,
             laserCharge: 0,
             laserLock: 0,
-            fieldTimer: 0,
           };
         }
         // ===== ITEM HELPERS =====
         // Bot thấy item ĐANG CHẠY vẫn là weapon của xe (không phải "normal")
         const activeItem = (t) =>
-          t.weapon !== "normal" ? t.weapon : t.activeRC?.alive ? "rc" : t.activeFrag?.alive ? "frag" : t.laserCharge > 0 ? "laser" : t.fieldTimer > 0 ? "field" : "normal";
+          t.weapon !== "normal" ? t.weapon : t.activeRC?.alive ? "rc" : t.activeFrag?.alive ? "frag" : t.laserCharge > 0 ? "laser" : t.mineBoost > 0 ? "mine" : "normal";
         const hasItem = (tank) =>
+          tank.mineBoost > 0 ||
           !!tank &&
           (tank.weapon !== "normal" ||
             tank.laserCharge > 0 ||
-            tank.fieldTimer > 0 ||
             (tank.activeRC && tank.activeRC.alive) ||
             (tank.activeFrag && tank.activeFrag.alive));
 
@@ -2055,7 +2078,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           }
           t0.laserCharge = 0;
           t0.laserLock = 0;
-          t0.fieldTimer = 0;
+          t0.mineBoost = 0;
           t0.weapon = type;
           at && (at.cheated = !0);
           k(520, 780, 0.08, "sine", 0.11);
@@ -2071,7 +2094,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           playNoise(0.34, 0.28, 1250);
           k(165, 38, 0.26, "sawtooth", 0.15);
           I([30, 20, 45]);
-          spawnExplosionFX(rc.x, rc.y, "#16a34a", 0.92);
+          spawnExplosionFX(rc.x, rc.y, own(rc.owner).slice(0, 7), 0.92);
           const splash = RC_BLAST * J;
           for (const tk of ft) {
             if (!tk.alive) continue;
@@ -2126,7 +2149,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           playNoise(0.32, 0.26, 1300);
           k(170, 40, 0.24, "sawtooth", 0.14);
           I([25, 15, 35]);
-          spawnExplosionFX(frag.x, frag.y, "#ea580c", 0.95);
+          spawnExplosionFX(frag.x, frag.y, own(frag.owner).slice(0, 7), 0.95);
           const coreR = FRAG_BLAST * J;
           for (const tk of ft) {
             if (!tk.alive) continue;
@@ -2158,7 +2181,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
 
         function fireLaserBeam(tank) {
           const pts = traceLaser(tank.x, tank.y, tank.angle, LASER_LEN * J, LASER_MAX_BOUNCES, 1.6);
-          laserBeams.push({ pts, life: 0.38, maxLife: 0.38 });
+          laserBeams.push({ pts, life: 0.38, maxLife: 0.38, owner: tank.id });
           k(1150, 180, 0.24, "sawtooth", 0.13);
           k(680, 100, 0.28, "square", 0.08);
           xt = Math.max(xt, 6);
@@ -2228,24 +2251,6 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           }
         }
 
-        function drawLightningBolt(x1, y1, x2, y2, segs, jitter, col, lw) {
-          n.beginPath();
-          n.moveTo(x1, y1);
-          const dx = x2 - x1,
-            dy = y2 - y1,
-            len = Math.hypot(dx, dy) || 1,
-            px = -dy / len,
-            py = dx / len;
-          for (let q = 1; q < segs; q++) {
-            const frac = q / segs,
-              off = (Math.random() - 0.5) * 2 * jitter;
-            n.lineTo(x1 + dx * frac + px * off, y1 + dy * frac + py * off);
-          }
-          n.lineTo(x2, y2);
-          n.strokeStyle = col;
-          n.lineWidth = lw;
-          n.stroke();
-        }
 
         // ===== PRECOMPUTING BOT VS BOT MATCHES =====
         var qt = !1,
@@ -2354,9 +2359,9 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             Ee(),
             (mt = []),
             (powerups = []),
+            (mines = []),
             (rcMissiles = []),
             (laserBeams = []),
-            (electricArcs = []),
             (puTimer = 4),
             (yt = []),
             (gt = []),
@@ -2471,27 +2476,20 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             "wpn-rc",
             "wpn-frag",
             "wpn-laser",
-            "wpn-field",
-            "wpn-field-active",
+            "wpn-mine",
+            "wpn-mine-boost",
             "wpn-charging",
             "wpn-detonate",
           );
           const steeringRC = ne() && t0?.activeRC && t0.activeRC.alive;
           y.classList.toggle("rc-mode", !!steeringRC);
           if (joyHint) {
-            joyHint.textContent = steeringRC ? "Đang lái Tên lửa RC!" : "Trong: Xoay • Ngoài: Chạy";
+            joyHint.textContent = steeringRC ? "Đang lái Tên lửa RC!" : t0?.mineBoost > 0 ? "Đang tăng tốc 1.4×!" : "Trong: Xoay • Ngoài: Chạy";
           }
           if (steeringRC) {
             p.classList.add("wpn-detonate");
             fireMain.textContent = "NỔ RC!";
             fireSub.textContent = `${t0.activeRC.life.toFixed(1)}s`;
-            x.innerHTML = "";
-            return;
-          }
-          if (ne() && t0?.fieldTimer > 0) {
-            p.classList.add("wpn-field-active");
-            fireMain.textContent = "HỦY ĐIỆN";
-            fireSub.textContent = `${t0.fieldTimer.toFixed(1)}s`;
             x.innerHTML = "";
             return;
           }
@@ -2530,10 +2528,10 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             x.innerHTML = "";
             return;
           }
-          if (ne() && t0?.weapon === "field") {
-            p.classList.add("wpn-field");
-            fireMain.textContent = "ĐIỆN TRƯỜNG";
-            fireSub.textContent = "BẤM HỦY";
+          if (ne() && (t0?.weapon === "mine" || t0?.mineBoost > 0)) {
+            p.classList.add(t0.mineBoost > 0 ? "wpn-mine-boost" : "wpn-mine");
+            fireMain.textContent = t0.mineBoost > 0 ? "ĐẶT MÌN" : "TĂNG TỐC";
+            fireSub.textContent = t0.mineBoost > 0 ? `${t0.mineBoost.toFixed(1)}s` : "MÌN";
             x.innerHTML = "";
             return;
           }
@@ -2571,11 +2569,10 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               t.activeRC &&
                 t.activeRC.alive &&
                 ((t.activeRC.alive = !1),
-                spawnExplosionFX(t.activeRC.x, t.activeRC.y, "#16a34a", 0.65),
+                spawnExplosionFX(t.activeRC.x, t.activeRC.y, t.color, 0.65),
                 (t.activeRC = null)),
               (t.laserCharge = 0),
               (t.laserLock = 0),
-              (t.fieldTimer = 0),
               K.push({ id: t.id, by: e, tick: it }),
               lt || at?.events.push({ tick: it, by: e, victim: t.id }),
               e === t.id
@@ -2627,7 +2624,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             reload: t.reload,
             canFire: t.cooldown <= 0 && X <= 0 && (activeItem(t) !== "normal" || re(t.id) < MAX_AMMO),
             weapon: activeItem(t),
-            fieldTime: Math.max(0, t.fieldTimer),
+            mineBoost: Math.max(0, t.mineBoost || 0),
             laserCharge: Math.max(0, t.laserCharge),
             rc: t.activeRC?.alive ? { x: t.activeRC.x, y: t.activeRC.y, angle: t.activeRC.angle, life: t.activeRC.life } : false,
             frag: t.activeFrag?.alive ? { x: t.activeFrag.x, y: t.activeFrag.y, vx: t.activeFrag.vx, vy: t.activeFrag.vy, life: t.activeFrag.life } : false,
@@ -2638,7 +2635,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             bulletLife: 10,
             get items() {
               return {
-                fieldRadius: FIELD_RADIUS_CELLS * J, fieldDuration: FIELD_DURATION, laserCharge: LASER_CHARGE,
+                mineBoost: MINE_BOOST, mineSpeed: MINE_SPEED, mineArm: MINE_ARM, mineDetect: MINE_DETECT * J, minePull: MINE_PULL * J, mineFuse: MINE_FUSE, mineBlast: MINE_RADIUS * J, mineMax: MINE_MAX, laserCharge: LASER_CHARGE,
                 rcSpeed: RC_SPEED * J, rcLife: RC_LIFE, rcTurn: RC_TURN, rcBlast: RC_BLAST * J,
                 fragLife: FRAG_LIFE, fragBlast: FRAG_BLAST * J, shardCount: FRAG_SHARDS, shardSpeed: 7.6 * J, shardLife: SHARD_LIFE,
               };
@@ -2698,8 +2695,8 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                 a = [{ x: r.x, y: r.y, angle: r.angle }],
                 l = e.moveX || 0,
                 i = e.moveY || 0;
-              for (let t = 0; t < n; t++)
-                ve(r, l, i, Math.min(1, It(l, i)), 1, 1, o, e.reverse),
+              for (let q = 0; q < n; q++)
+                ve(r, l, i, Math.min(1, It(l, i)), 1, 1, q * o < (t.mineBoost || 0) ? o * MINE_SPEED : o, e.reverse),
                   a.push({ x: r.x, y: r.y, angle: r.angle });
               return a;
             },
@@ -2834,7 +2831,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               e.muzzleFlash > 0 && (e.muzzleFlash = Math.max(0, e.muzzleFlash - t)),
               e.laserLock > 0 && (e.laserLock = Math.max(0, e.laserLock - t));
 
-          // Item crate spawn, Laser charging & Electric Field aura
+          // Item crate spawn, Laser charging & mines
           if (itemsOn() && "playing" === D) {
             puTimer -= t;
             if (puTimer <= 0) {
@@ -2842,32 +2839,33 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               puTimer = 6 + 3 * rnd();
             }
           }
-          for (const t0 of ft) if (itemsOn() && t0.alive) {
-            // Electric field active: kills enemies inside balanced radius; pressing Fire cancels it!
-            if (t0.fieldTimer > 0) {
-              t0.fieldTimer -= t;
-              const fieldR = FIELD_RADIUS_CELLS * J;
-              for (const tk of ft) {
-                if (!tk.alive || tk.id === t0.id) continue;
-                if (Ct(t0.x, t0.y, tk.x, tk.y) <= (fieldR + 0.94 * tk.r) ** 2) {
-                  electricArcs.push({
-                    x1: t0.x,
-                    y1: t0.y,
-                    x2: tk.x,
-                    y2: tk.y,
-                    life: 0.28,
-                    maxLife: 0.28,
-                  });
-                  le(tk.x, tk.y, "#67e8f9", 10, 1.8 * J);
-                  k(920, 260, 0.14, "sawtooth", 0.12);
-                  ie(tk, t0.id);
-                }
+          for (const u of ft) if (u.alive && u.mineBoost > 0 && (u.mineBoost -= t) <= 0) placeMine(u);
+          if (ft[0]?.mineBoost > 0) ae();
+          mines = mines.filter((m) => {
+            if (m.flash > 0) return (m.flash -= t) > 0;
+            if ((m.arm -= t) > 0) return true;
+            let boom = false;
+            for (const u of ft) {
+              const dx = m.x - u.x, dy = m.y - u.y, d = It(dx, dy), reach = MINE_DETECT * J + u.r;
+              if (!u.alive || u.id === m.owner || d > reach) continue;
+              if (!m.lock) (m.lock = true), k(880, 1180, 0.07, "square", 0.075);
+              if (d > 1) {
+                const step = (MINE_PULL * J * (0.65 + 0.7 * (1 - d / reach)) * t) / d;
+                if (!Pt(u.x, u.y, dx * step, dy * step, u.r)) (u.x += dx * step), (u.y += dy * step);
               }
-              if (t0.fieldTimer <= 0) {
-                t0.fieldTimer = 0;
-              }
-              ae();
+              if (d <= u.r + 0.17 * J + 3) boom = true;
             }
+            if (m.lock && (m.fuse -= t) <= 0) boom = true;
+            if (boom) {
+              ft.filter((u) => u.alive && It(u.x - m.x, u.y - m.y) <= MINE_RADIUS * J + u.r).forEach((u) => ie(u, m.owner));
+              m.flash = 0.3;
+              k(160, 32, 0.34, "sawtooth", 0.18);
+              playNoise(0.42, 0.3, 1200);
+              spawnExplosionFX(m.x, m.y, own(m.owner).slice(0, 7), 1.15);
+            }
+            return true;
+          });
+          for (const t0 of ft) if (itemsOn() && t0.alive) {
             // Laser charging countdown (tank immobilized, Photon-style!)
             if (t0.laserCharge > 0) {
               t0.laserCharge -= t;
@@ -2920,10 +2918,6 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             laserBeams[q].life -= t;
             laserBeams[q].life <= 0 && laserBeams.splice(q, 1);
           }
-          for (let q = electricArcs.length - 1; q >= 0; q--) {
-            electricArcs[q].life -= t;
-            electricArcs[q].life <= 0 && electricArcs.splice(q, 1);
-          }
 
           let e = null;
           if (
@@ -2970,6 +2964,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                               {
                                 me: de(n),
                                 time: it / 60,
+                                mines: mines.filter((m) => !(m.flash > 0)).map((m) => ({ x: m.x, y: m.y, owner: m.owner, mine: m.owner === n.id, armed: m.arm <= 0, locked: m.lock, fuse: m.lock ? Math.max(0, m.fuse) : MINE_FUSE, armIn: Math.max(0, m.arm) })),
                                 items: powerups.map((p) => ({ type: p.type, x: p.x, y: p.y })),
                                 missiles: rcMissiles.filter((m) => m.alive).map((m) => ({ x: m.x, y: m.y, angle: m.angle, speed: m.speed, r: m.r, life: m.life, owner: m.owner, mine: m.owner === n.id })),
                                 startLock: X,
@@ -3070,7 +3065,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                         gt.length > 130 && gt.shift();
                     }
                   })(t, n, o, Math.min(1, It(n, o)), 0, 0, a, !!r);
-              })(e, n[o], t);
+              })(e, n[o], e.mineBoost > 0 ? t * MINE_SPEED : t);
             }),
             ft
               .filter((t, e) => t.alive && n[e][4])
@@ -3080,16 +3075,6 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                   if ("playing" !== D && "dying" !== D) return !1;
                   if (X > 0) return !1;
                   if (itemsOn()) {
-                    // Pressing Fire while Electric Field is active cancels it immediately!
-                    if (t.fieldTimer > 0) {
-                      if (t.cooldown > 0) return !1;
-                      t.fieldTimer = 0;
-                      t.cooldown = 0.17;
-                      k(420, 180, 0.12, "sine", 0.08);
-                      I(10);
-                      ae();
-                      return !0;
-                    }
                     if (t.activeRC && t.activeRC.alive) {
                       t.activeRC.grace <= 0 && detonateRC(t.activeRC);
                       return !0;
@@ -3099,7 +3084,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                       return !0;
                     }
                     if (t.laserCharge > 0 && t.cooldown <= 0) {
-                      t.laserCharge = 0; /*cancel*/
+                      t.laserCharge = 0;
                       t.cooldown = 0.17;
                       k(420, 180, 0.12, "sine", 0.08);
                       ae();
@@ -3107,13 +3092,15 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                     }
                     if (t.laserCharge > 0 || t.laserLock > 0) return !1;
                     if (t.cooldown > 0) return !1;
-                    if (t.weapon === "field") {
-                      t.fieldTimer = FIELD_DURATION;
-                      t.weapon = "normal";
-                      t.cooldown = 0.17;
-                      k(320, 980, 0.18, "sawtooth", 0.09);
-                      playNoise(0.12, 0.07, 2200);
-                      I(16);
+                    if (t.mineBoost > 0) {
+                      if (t.cooldown > 0) return !1;
+                      placeMine(t);
+                      return !0;
+                    }
+                    if (t.weapon === "mine") {
+                      (t.weapon = "normal"), (t.mineBoost = MINE_BOOST), (t.cooldown = 0.25);
+                      k(240, 720, 0.26, "sawtooth", 0.1);
+                      playNoise(0.18, 0.08, 1600);
                       ae();
                       return !0;
                     }
@@ -3344,7 +3331,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                 if (!o.alive) break;
                 if (l) {
                   if (o.noBounce) {
-                    le(l.x, l.y, "#fb923c", 4, 1.1 * J);
+                    le(l.x, l.y, own(o.owner).slice(0, 7), 4, 1.1 * J);
                     (o.alive = !1), (r = 0);
                   } else {
                     (o.x = l.x + 0.16 * l.nx), (o.y = l.y + 0.16 * l.ny);
@@ -3352,7 +3339,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                     t < 0 && ((o.vx -= 2 * t * l.nx), (o.vy -= 2 * t * l.ny)),
                       (o.bounced = !0),
                       (r *= Math.max(0, 1 - l.t)),
-                      le(l.x, l.y, "frag" === o.kind ? "#fb923c" : "#94a3b8", 3, 1.15 * J),
+                      le(l.x, l.y, "frag" === o.kind ? own(o.owner).slice(0, 7) : "#94a3b8", 3, 1.15 * J),
                       "shrapnel" !== o.kind && B();
                   }
                 } else (o.x = i), (o.y = s), (r = 0);
@@ -3488,7 +3475,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           n.save(), n.translate(t.x, t.y);
           if (t.activeRC && t.activeRC.alive) {
             n.save();
-            n.strokeStyle = "#16a34a";
+            n.strokeStyle = t.color;
             n.lineWidth = 2;
             n.setLineDash([4, 3]);
             n.beginPath();
@@ -3499,12 +3486,12 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           if (t.laserCharge > 0) {
             const prog = kt(1 - t.laserCharge / LASER_CHARGE, 0, 1);
             n.save();
-            n.strokeStyle = "rgba(219, 39, 119, 0.24)";
+            n.strokeStyle = own(t.id, 0.24);
             n.lineWidth = 3;
             n.beginPath();
             n.arc(0, 0, 1.48 * t.r, 0, Math.PI * 2);
             n.stroke();
-            n.strokeStyle = "#db2777";
+            n.strokeStyle = t.color;
             n.lineWidth = 3.2;
             n.beginPath();
             n.arc(0, 0, 1.48 * t.r, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
@@ -3534,12 +3521,12 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             a = 1.48 * t.r - r,
             l = 0.34 * t.r,
             bCol =
-              t.weapon && t.weapon !== "normal" && ITEM_META[t.weapon]
+              t.mineBoost > 0
+                ? ITEM_META.mine.color
+                : t.weapon && t.weapon !== "normal" && ITEM_META[t.weapon]
                 ? ITEM_META[t.weapon].color
                 : t.laserCharge > 0
                   ? "#db2777"
-                  : t.fieldTimer > 0
-                    ? "#06b6d4"
                     : t.darkColor;
           (n.fillStyle = bCol),
             (n.strokeStyle = "#1f2429"),
@@ -3657,53 +3644,14 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               n.arc(e.x, e.y, e.r, 0, 2 * Math.PI),
               n.fill();
           }
-          // Active Electric Field aura
-          for (const tk of ft) {
-            if (!tk.alive || !(tk.fieldTimer > 0)) continue;
-            const fieldR = FIELD_RADIUS_CELLS * J,
-              blink = tk.fieldTimer < 1.0 ? (Math.sin(26 * tk.fieldTimer) > 0 ? 1 : 0.42) : 1,
-              pulse = 1 + 0.025 * Math.sin(14 * animTime);
-            n.save();
-            n.globalAlpha = blink;
-            const rg = n.createRadialGradient(tk.x, tk.y, tk.r * 0.6, tk.x, tk.y, fieldR * pulse);
-            rg.addColorStop(0, "rgba(6, 182, 212, 0.24)");
-            rg.addColorStop(0.75, "rgba(6, 182, 212, 0.11)");
-            rg.addColorStop(1, "rgba(34, 211, 238, 0.26)");
-            n.fillStyle = rg;
-            n.beginPath();
-            n.arc(tk.x, tk.y, fieldR * pulse, 0, 2 * Math.PI);
-            n.fill();
-            n.strokeStyle = "rgba(6, 182, 212, 0.88)";
-            n.lineWidth = 2.2;
-            n.setLineDash([7, 5]);
-            n.beginPath();
-            n.arc(tk.x, tk.y, fieldR, 2.2 * animTime, 2.2 * animTime + 2 * Math.PI);
-            n.stroke();
-            n.setLineDash([]);
-            for (let q = 0; q < 3; q++) {
-              const a1 = 3.1 * animTime + (q * 2 * Math.PI) / 3,
-                a2 = a1 + 0.52;
-              drawLightningBolt(
-                tk.x + Math.cos(a1) * fieldR,
-                tk.y + Math.sin(a1) * fieldR,
-                tk.x + Math.cos(a2) * fieldR,
-                tk.y + Math.sin(a2) * fieldR,
-                5,
-                3.2,
-                "#e0f2fe",
-                1.4,
-              );
-            }
-            n.restore();
-          }
           // Laser sightline while holding or charging Laser
           for (const tk of ft) if (itemsOn() && tk.alive && (tk.weapon === "laser" || tk.laserCharge > 0)) {
             const pts = traceLaser(tk.x, tk.y, tk.angle, LASER_LEN * J, LASER_MAX_BOUNCES, 1.6);
             n.save();
             const charging = tk.laserCharge > 0;
             n.strokeStyle = charging
-              ? `rgba(219, 39, 119, ${0.58 + 0.25 * Math.sin(24 * animTime)})`
-              : `rgba(219, 39, 119, ${0.34 + 0.14 * Math.sin(16 * animTime)})`;
+              ? own(tk.id, 0.58 + 0.25 * Math.sin(24 * animTime))
+              : own(tk.id, 0.34 + 0.14 * Math.sin(16 * animTime));
             n.lineWidth = charging ? 2.4 : 1.8;
             n.setLineDash([6, 5]);
             n.beginPath();
@@ -3712,6 +3660,84 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             n.restore();
           }
           // Item crates
+          for (const m of mines) {
+            const armed = m.arm <= 0, T = performance.now() / 1000, R = MINE_DETECT * J;
+            const ring = (rad, style, width, dash, from = 0) => {
+              n.strokeStyle = style;
+              n.lineWidth = width;
+              n.setLineDash(dash);
+              n.beginPath();
+              n.arc(m.x, m.y, rad, from, from + 2 * Math.PI);
+              n.stroke();
+            };
+            const disc = (rad, style) => {
+              n.fillStyle = style;
+              n.beginPath();
+              n.arc(m.x, m.y, rad, 0, 2 * Math.PI);
+              n.fill();
+            };
+            n.save();
+            if (m.flash > 0) ring(MINE_RADIUS * J * (1.3 - m.flash), own(m.owner), 1 + 12 * m.flash, []);
+            else {
+              disc(R, m.lock ? own(m.owner, 0.2) : armed ? own(m.owner, 0.1) : "rgba(148,163,184,0.08)");
+              ring(R, m.lock ? own(m.owner) : armed ? own(m.owner, 0.55) : "rgba(148,163,184,0.45)", armed ? 1.6 : 1.1, [5, 5], -T * 1.4);
+              if (m.lock) ring(R * (1 - ((T * 2.8) % 1)) + 1, own(m.owner, 0.6), 2, []);
+              if (armed) ring(MINE_RADIUS * J, own(m.owner, 0.2), 1, []);
+                            for (const u of ft) {
+                if (!m.lock || !u.alive || u.id === m.owner || It(u.x - m.x, u.y - m.y) > R + u.r) continue;
+                n.strokeStyle = own(m.owner, 0.85);
+                n.lineWidth = 2.2;
+                n.setLineDash([]);
+                n.beginPath();
+                n.moveTo(m.x, m.y);
+                const dx = u.x - m.x, dy = u.y - m.y, len = Math.hypot(dx, dy) || 1;
+                for (let q = 1; q < 6; q++) {
+                  const off = 7 * Math.random() - 3.5;
+                  n.lineTo(m.x + (dx * q) / 6 - (dy / len) * off, m.y + (dy * q) / 6 + (dx / len) * off);
+                }
+                n.lineTo(u.x, u.y);
+                n.stroke();
+              }
+              const R0 = 0.17 * J, pulse = m.lock ? 1 + 0.08 * Math.sin(T * 28) : 1;
+              n.setLineDash([]);
+              n.translate(m.x, m.y);
+              n.scale(pulse, pulse);
+              n.fillStyle = "#2b3036";
+              for (let q = 0; q < 6; q++) {
+                const a = (q * Math.PI) / 3 + T * 0.4;
+                n.beginPath();
+                n.arc(Math.cos(a) * R0, Math.sin(a) * R0, 0.046 * J, 0, 2 * Math.PI);
+                n.fill();
+              }
+              n.fillStyle = "#1f2429";
+              n.strokeStyle = m.lock || armed ? own(m.owner) : "#94a3b8";
+              n.lineWidth = 2;
+              n.beginPath();
+              n.arc(0, 0, R0, 0, 2 * Math.PI);
+              n.fill();
+              n.stroke();
+              n.fillStyle = m.lock ? (Math.sin(T * 34) > 0 ? "#ffffff" : own(m.owner)) : armed ? own(m.owner) : "#cbd5e1";
+              n.beginPath();
+              n.arc(0, 0, 0.072 * J, 0, 2 * Math.PI);
+              n.fill();
+            }
+            n.restore();
+          }
+          for (const u of ft) {
+            if (!u.alive || !(u.mineBoost > 0)) continue;
+            n.save();
+            n.strokeStyle = own(u.id, 0.22);
+            n.lineWidth = 3;
+            n.beginPath();
+            n.arc(u.x, u.y, 1.55 * u.r, 0, 2 * Math.PI);
+            n.stroke();
+            n.strokeStyle = u.color;
+            n.lineWidth = 3.2;
+            n.beginPath();
+            n.arc(u.x, u.y, 1.55 * u.r, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * u.mineBoost) / MINE_BOOST);
+            n.stroke();
+            n.restore();
+          }
           for (const pw of powerups) {
             const meta = ITEM_META[pw.type],
               sc = pw.anim * (1 + 0.06 * Math.sin(pw.bob)),
@@ -3744,7 +3770,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             n.save();
             n.lineCap = "round";
             n.lineJoin = "round";
-            n.strokeStyle = `rgba(236, 72, 153, ${0.52 * alpha})`;
+            n.strokeStyle = own(lb.owner, 0.52 * alpha);
             n.lineWidth = 9 * alpha;
             n.beginPath();
             lb.pts.forEach((pt, idx) => (idx ? n.lineTo(pt.x, pt.y) : n.moveTo(pt.x, pt.y)));
@@ -3762,7 +3788,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               const r = (t + 1) / (e.trail.length + 1);
               (n.fillStyle =
                 "shrapnel" === e.kind
-                  ? "#ea580c"
+                  ? own(e.owner)
                   : ft[e.owner]?.color || "#1f2429"),
                 (n.globalAlpha = ("shrapnel" === e.kind ? 0.38 : 0.3) * r * o),
                 n.beginPath(),
@@ -3773,19 +3799,23 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             n.save(), (n.globalAlpha = o);
             if ("frag" === e.kind) {
               const pulse = 1 + 0.18 * Math.sin(20 * animTime);
-              n.fillStyle = "#ea580c";
+              n.fillStyle = own(e.owner, 0.32);
+              n.beginPath();
+              n.arc(e.x, e.y, 1.9 * e.r * pulse, 0, 2 * Math.PI);
+              n.fill();
+              n.fillStyle = own(e.owner);
               n.strokeStyle = "#1f2429";
               n.lineWidth = 1.6;
               n.beginPath();
               n.arc(e.x, e.y, e.r * pulse, 0, 2 * Math.PI);
               n.fill();
               n.stroke();
-              n.fillStyle = "#fef08a";
+              n.fillStyle = "#ffffff";
               n.beginPath();
-              n.arc(e.x, e.y, 0.42 * e.r, 0, 2 * Math.PI);
+              n.arc(e.x, e.y, 0.3 * e.r, 0, 2 * Math.PI);
               n.fill();
             } else {
-              (n.fillStyle = "shrapnel" === e.kind ? "#ea580c" : ft[e.owner]?.color || "#1f2429"),
+              (n.fillStyle = ft[e.owner]?.color || "#1f2429"),
                 n.beginPath(),
                 n.arc(e.x, e.y, e.r, 0, 2 * Math.PI),
                 n.fill(),
@@ -3803,7 +3833,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           for (const rc of rcMissiles) {
             for (let q = 0; q < rc.trail.length; q++) {
               const frac = (q + 1) / (rc.trail.length + 1);
-              n.fillStyle = `rgba(22, 163, 74, ${0.25 * frac})`;
+              n.fillStyle = own(rc.owner, 0.25 * frac);
               n.beginPath();
               n.arc(rc.trail[q].x, rc.trail[q].y, rc.r * frac * 0.8, 0, 2 * Math.PI);
               n.fill();
@@ -3811,7 +3841,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             n.save();
             n.translate(rc.x, rc.y);
             n.rotate(rc.angle);
-            n.fillStyle = "#16a34a";
+            n.fillStyle = own(rc.owner);
             n.strokeStyle = "#1f2429";
             n.lineWidth = 1.4;
             n.beginPath();
@@ -3830,16 +3860,6 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           }
           Se(Ie, o, r);
           // Lightning kill arcs rendered ABOVE walls!
-          for (const arc of electricArcs) {
-            const alpha = kt(arc.life / arc.maxLife, 0, 1);
-            n.save();
-            n.globalAlpha = alpha;
-            n.lineCap = "round";
-            n.lineJoin = "round";
-            drawLightningBolt(arc.x1, arc.y1, arc.x2, arc.y2, 7, 5, "#06b6d4", 5 * alpha);
-            drawLightningBolt(arc.x1, arc.y1, arc.x2, arc.y2, 7, 3.5, "#ecfeff", 2 * alpha);
-            n.restore();
-          }
           if (je?.lines && ne()) {
             const t = ft[0],
               e = mt.filter((t) => t.alive && !t.noBounce).map((t) => ue.traceBullet(t, 2, 0.05));
@@ -4032,9 +4052,8 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               mt.length = 0;
               rcMissiles.length = 0;
               laserBeams.length = 0;
-              electricArcs.length = 0;
               powerups.length = 0;
-              ft.forEach((u) => Object.assign(u, { activeRC: null, activeFrag: null, laserCharge: 0, laserLock: 0, fieldTimer: 0 }));
+              (mines = []), ft.forEach((u) => Object.assign(u, { mineBoost: 0, activeRC: null, activeFrag: null, laserCharge: 0, laserLock: 0, }));
               ae();
               Te();
             }
@@ -4374,17 +4393,16 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                 pts.some((q, k) => k && path[k] && (!b.mine || k * e > b.grace) && t.segmentHits(pts[k - 1], q, path[k], t.hitRadius(me.r, b.r) * 1.1)),
               );
             const rocket = missiles.find((m) => !m.mine && gap(m, me) < 3 * C),
-              zap = foe.alive && foe.fieldTime > 0 && gap(foe, me) < I.fieldRadius + 1.5 * C,
+              trap = view.mines.find((m) => (!m.mine || m.locked) && gap(m, me) < I.mineDetect + 0.8 * C),
               beam = foe.alive && foe.laserCharge > 0 ? t.traceLaser(foe) : null,
-              shell = bullets.find((b) => !b.mine && b.kind === "frag" && gap(b, me) < 2.8 * C && see(b, me)),
-              coil = foe.alive && foe.weapon === "field" && me.weapon === "normal" && gap(foe, me) < 1.6 * C;
+              shell = bullets.find((b) => !b.mine && b.kind === "frag" && gap(b, me) < 2.8 * C && see(b, me));
             if (me.laserCharge > 0 || me.rc) {
               const m = me.rc && missiles.find((q) => q.mine),
-                danger = shot(Array(37).fill(me)) || zap || rocket || (beam && along(beam, me, 1.6 * me.r)),
+                danger = shot(Array(37).fill(me)) || trap || rocket || (beam && along(beam, me, 1.6 * me.r)),
                 free = me.laserCharge > 0 ? me.cooldown <= 0 : m && m.life < I.rcLife - 0.3 && gap(m, me) > I.rcBlast + 1.3 * me.r;
-              if (danger && free) return { fire: true /*bail*/ };
+              if (danger && free) return { fire: true };
             }
-            if (!me.rc && !me.laserCharge && (rocket || zap || shell || coil || (beam && along(beam, me, 1.6 * me.r)))) {
+            if (!me.rc && !me.laserCharge && (rocket || trap || shell || (beam && along(beam, me, 1.6 * me.r)))) {
               let best, top = -Infinity;
               for (let k = -1; k < 16; k++) {
                 const act = k < 0 ? {} : go((k * Math.PI) / 8),
@@ -4393,41 +4411,14 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                 let score = shot(path) ? -1000 : 0;
                 if (rocket) score += (10 * gap(end, rocket)) / C;
                 if (shell) score += see(shell, end) ? (8 * gap(end, shell)) / C : 40;
-                if (coil) score += (6 * gap(end, foe)) / C;
-                if (zap) score += (10 * Math.min(gap(end, foe), 4 * C)) / C;
+                if (trap) score += (10 * gap(end, trap)) / C;
                 if (beam && along(beam, end, 1.4 * me.r)) score -= 100;
                 if (score > top) (top = score), (best = act);
               }
-              if (zap && me.weapon === "normal") {
-                let kite, far = -Infinity;
-                for (let k = 0; k < 16; k++) {
-                  const act = { ...go((k * Math.PI) / 8), reverse: true },
-                    path = t.predictTank(me, act, 12, e),
-                    end = path[12],
-                    facing = Math.cos(end.angle - head(end, foe)),
-                    score = (shot(path) ? -1000 : 0) + (10 * Math.min(gap(end, foe), 4 * C)) / C + 4 * facing;
-                  if (score > far) (far = score), (kite = act);
-                }
-                const course = me.canFire ? t.traceBullet(t.muzzle(me), 1, e) : [];
-                const hit = along(course, foe, foe.r + 3) && !along(course, me, me.r + 3, 12);
-                return { ...kite, fire: hit };
-              }
-              return { ...best, fire: !!base.fire && !beam && !zap && me.weapon === "normal" };
+              return { ...best, fire: !!base.fire && !beam && me.weapon === "normal" };
             }
             const safe = (act) => (act.fire || !shot(t.predictTank(me, act, 12, e)) ? act : { ...base, fire: false });
             const chase = () => safe(go(head(me, next(me, foe))));
-            const ambush = () => {
-              const [fy, fx] = t.cellOf(foe),
-                open = t.neighbors(fy, fx).map(String),
-                spots = [[fy - 1, fx], [fy + 1, fx], [fy, fx - 1], [fy, fx + 1]]
-                  .filter(([y, x]) => y >= 0 && x >= 0 && y < 9 && x < 9 && !open.includes(String([y, x])))
-                  .map(([y, x]) => ({ x: (x + 0.5) * C, y: (y + 0.5) * C }))
-                  .filter((q) => steps(me, q) <= steps(me, foe) + 3)
-                  .sort((a, b) => steps(me, a) - steps(me, b));
-              const q = spots[0];
-              if (!q) return chase();
-              return safe(go(head(me, steps(me, q) === 0 ? foe : next(me, q))));
-            };
             const aim = (a) => (off(a) < 0.05 ? safe({ fire: true }) : safe(go(a, 0.2)));
             if (me.laserCharge > 0) return {};
             if (me.rc) {
@@ -4440,7 +4431,10 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               return go(head(m, next(m, foe)));
             }
             if (!foe.alive) return me.weapon === "normal" ? base : { ...base, fire: false };
-            if (me.fieldTime > 0) return ambush();
+            if (me.mineBoost > 0) {
+              if (gap(me, foe) < 1.4 * C) return { fire: true };
+              return safe(go(head(me, next(me, foe))));
+            }
             if (me.frag) {
               const f = bullets.find((b) => b.mine && b.kind === "frag");
               const clear = f && (gap(f, me) > 2.5 * C || !see(f, me)),
@@ -4451,7 +4445,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               const course = t.traceBullet(f, 1.6, e),
                 spot = course.find((q, k) => k > 9 && gap(q, foe) < 1.5 * C && see(q, foe));
               // không còn cơ hội trúng: bỏ quả đạn ngay khi nổ an toàn
-              if (!spot && clear) return { ...base, fire: true /*dud*/ };
+              if (!spot && clear) return { ...base, fire: true };
               const goal = spot || course[Math.min(18, course.length - 1)]; // hụt thì cũng lùi ra để sớm được nổ bỏ
               if (gap(goal, me) > 2.5 * C || !see(goal, me)) return { ...safe({ ...base, fire: false }), fire: false };
               let best = {}, top = -Infinity;
@@ -4464,7 +4458,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               }
               return best;
             }
-            if (me.weapon === "field") return gap(me, foe) < I.fieldRadius + 0.7 * C ? { fire: true } : ambush();
+            if (me.weapon === "mine") return steps(me, foe) <= 5 ? { fire: true } : chase();
             if (me.weapon === "rc") {
               if (steps(me, foe) > 8) return chase();
               const a = head(me, next(me, foe)),
@@ -4718,7 +4712,30 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               return H.act;
             },
           };
-          return { update: (view, dt) => useItems(view, core.update(view, dt)) };
+          // Gỡ thế kẹt: đứng một chỗ quá 4 s không bắn (ngắm qua ngắm lại) thì áp sát địch 1.2 s
+          let anchor = null, still = 0, push = 0;
+          return {
+            update(view, dt) {
+              const act = useItems(view, core.update(view, dt)),
+                { me, enemy: foe, bullets } = view,
+                C = t.cellSize;
+              if (!anchor || act.fire || Math.hypot(me.x - anchor.x, me.y - anchor.y) > 0.6 * C) (anchor = { x: me.x, y: me.y }), (still = 0);
+              else if ((still += dt) > 4) (still = 0), (push = 1.2);
+              if (push <= 0 || !foe.alive || me.rc || me.laserCharge > 0) return act;
+              push -= dt;
+              const d = t.distanceMap(...t.cellOf(foe)),
+                n = t.neighbors(...t.cellOf(me)).sort((p, q) => d[p[0]][p[1]] - d[q[0]][q[1]])[0];
+              if (!n) return act;
+              const to = t.hasLineOfSight(me, foe, me.r) ? foe : { x: (n[1] + 0.5) * C, y: (n[0] + 0.5) * C },
+                a = Math.atan2(to.y - me.y, to.x - me.x),
+                move = { moveX: Math.cos(a), moveY: Math.sin(a) },
+                path = t.predictTank(me, move, 12, e),
+                danger = bullets.some((b) =>
+                  t.traceBullet(b, 0.6, e).some((q, k, all) => k && path[k] && (!b.mine || k * e > b.grace) && t.segmentHits(all[k - 1], q, path[k], t.hitRadius(me.r, b.r))),
+                );
+              return danger ? act : move;
+            },
+          };
         },
       });
     </script>
