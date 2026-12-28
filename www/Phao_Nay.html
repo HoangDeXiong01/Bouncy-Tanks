@@ -1240,13 +1240,13 @@ Hộp xuất hiện sau 4 s, rồi mỗi 6–9 s, tối đa 2. Xe tới gần t�
 | `laser` | `laserCharge == 0` | `laserCharge > 0`: xe đứng yên, không xoay | hủy, mất item |
 | `frag` | `frag == false` | `frag = {x, y, vx, vy, life}` | kích nổ (sau khi bắn 0.15 s) |
 | `rc` | `rc == false` | `rc = {x, y, angle, life}`, xe đứng yên | kích nổ (sau 0.28 s) |
-| `mine` | `mineBoost == 0` | `mineBoost > 0`: chạy và xoay nhanh x1.4 | đặt mìn tại chỗ (hết 3 s tự đặt) |
+| `mine` | `mineBoost == 0` | `mineBoost > 0`: chạy và xoay nhanh x1.85 | đặt mìn tại chỗ (hết 3 s tự đặt) |
 
 Sau khi bắt đầu dùng, hãy trả `fire: false` cho tới khi thật sự muốn kích nổ/hủy/đặt mìn, nếu không lệnh sau 0.17 s sẽ làm mất item. Khi item đang chạy không bắn được đạn thường.
-- `laser`: nạp 0.6 s rồi tia bắn theo góc xe lúc bắt đầu nạp, dài 11 ô, nảy 4 lần, trúng cả mình. Trúng khi tia cách tâm xe dưới khoảng `r + 4`.
-- `frag`: đạn nảy tường, chạm xe là nổ, tự nổ sau 5 s. Nổ: lõi chết trong `fragBlast + r`; 16 mảnh bay khoảng 2.3 ô, góc ngẫu nhiên, không nảy, trúng cả mình.
-- `rc`: 2.45 ô/s, sống 5 s, nảy tường. `moveX, moveY` là hướng tuyệt đối muốn tên lửa quay tới (xoay tối đa 5 rad/s). Chạm xe hoặc hết giờ là nổ; chết trong `rcBlast + r`, kể cả mình.
-- `mine`: mìn kích hoạt sau 0.7 s. Địch có tâm cách mìn dưới `mineDetect + r` bị khóa và hút (`minePull`), nổ sau 0.7 s hoặc khi chạm mìn; đã khóa thì rời vùng vẫn nổ. Chết trong `mineBlast + r`, kể cả chủ mìn. Đạn không kích được mìn. Mỗi xe tối đa 2 quả, tồn tại đến hết ván. Đặt quả thứ 3 thì quả cũ nhất biến mất; chủ chết mìn vẫn còn. Phát hiện và nổ xuyên tường, nhưng lực hút bị tường chặn.
+- `laser`: nạp 0.6 s rồi tia bắn theo góc xe lúc bắt đầu nạp, dài 20 ô, nảy 8 lần, trúng cả mình. Trúng khi tia cách tâm xe dưới khoảng `r + 4`.
+- `frag`: đạn nảy tường, chạm xe là nổ, tự nổ sau 5 s. Nổ: lõi chết trong `fragBlast + r`; 40 mảnh bay khoảng 3 ô, góc ngẫu nhiên, bay 5 ô/s, không nảy, trúng cả mình.
+- `rc`: 2.9 ô/s (nhanh hơn xe, bỏ chạy không thoát: hãy bắn chủ đang đứng yên), sống 8 s, nảy tường. `moveX, moveY` là hướng tuyệt đối muốn tên lửa quay tới (xoay tối đa 5.5 rad/s). Chạm xe hoặc hết giờ là nổ; chết trong `rcBlast + r`, kể cả mình.
+- `mine`: mìn kích hoạt sau 0.7 s. Địch có tâm cách mìn dưới `mineDetect + r` bị khóa và hút (`minePull`), nổ sau 0.75 s. Lúc nổ chỉ xe còn trong `mineBlast + r` mới chết (bằng vùng phát hiện): rút thật nhanh thì thoát. Chủ mìn không bị hại. Đạn không kích được mìn. Mỗi xe tối đa 2 quả, tồn tại đến hết ván. Đặt quả thứ 3 thì quả cũ nhất biến mất; chủ chết mìn vẫn còn. Phát hiện và nổ xuyên tường, nhưng lực hút bị tường chặn.
 
 Trong `view`: `mines` = `[{x, y, owner, mine, armed, locked, fuse, armIn}]`; `items` = `[{type, x, y}]`; `missiles` = `[{x, y, angle, speed, r, life, owner, mine}]`; mỗi xe (cả địch) có `weapon` (`normal|laser|frag|rc|mine`), `laserCharge`, `mineBoost` (giây còn lại), `rc`, `frag`; mỗi đạn có `kind` (`bullet|frag|shrapnel`), `noBounce` (chạm tường là mất).
 API `api.items` (pixel, giây): `mineBoost, mineSpeed, mineArm, mineDetect, minePull, mineFuse, mineBlast, mineMax, laserCharge, rcSpeed, rcLife, rcTurn, rcBlast, fragLife, fragBlast, shardCount, shardSpeed, shardLife`. `api.traceLaser({x, y, angle})` → `[{x, y}]`, điểm đầu và các điểm gãy; kiểm tra từng đoạn bằng `segmentHits`.
@@ -1263,7 +1263,7 @@ API `api.items` (pixel, giây): `mineBoost, mineSpeed, mineArm, mineDetect, mine
 - Trường `mine: true` nghĩa là của mình. `locked` không cho biết đang khóa ai. `fuse` bằng `mineFuse` khi chưa khóa; `armIn` là số giây còn lại để mìn kích hoạt.
 - `grace` của đạn là số giây miễn còn lại. Mảnh Frag: bán kính 0.044 ô, `grace` 0.035. Đạn Frag chạm xe theo cùng cách tính trúng của đạn thường.
 - Băng đạn chỉ nạp sau khi đã bắn đủ 10 viên, không tự hồi từng viên. `endsIn` là `null` khi ván chưa phân định. Hai xe đi xuyên nhau, không va chạm.
-- Mìn không bao giờ bị chủ kích hoạt. Địch chạm mìn đã kích hoạt khi tâm cách dưới `r + 0.17 ô + 3`. Mìn không kích nổ lẫn nhau.
+- Mìn không bao giờ bị chủ kích hoạt. Mìn không kích nổ lẫn nhau.
 
 ## Kết quả ván (không bắt buộc)
 Thêm `end({ me, winner, won, deaths })` cạnh `update` để nhận kết quả; `deaths` là `[{id, by}]`. Muốn nhớ qua nhiều ván, khai báo biến bên ngoài `create`.
@@ -1344,13 +1344,13 @@ Crates appear after 4 s, then every 6–9 s, at most 2. A tank takes one when wi
 | `laser` | `laserCharge == 0` | `laserCharge > 0`: tank cannot move or turn | cancel, item lost |
 | `frag` | `frag == false` | `frag = {x, y, vx, vy, life}` | detonate (0.15 s after launch) |
 | `rc` | `rc == false` | `rc = {x, y, angle, life}`, tank cannot move | detonate (after 0.28 s) |
-| `mine` | `mineBoost == 0` | `mineBoost > 0`: drives and turns 1.4× faster | drop the mine here (auto after 3 s) |
+| `mine` | `mineBoost == 0` | `mineBoost > 0`: drives and turns 1.85× faster | drop the mine here (auto after 3 s) |
 
 After starting an item, return `fire: false` until you really want to detonate/cancel/drop, or you lose it 0.17 s later. No normal shots while an item is running.
-- `laser`: 0.6 s charge, then a beam along the angle held at the start: 11 cells, 4 bounces, can hit you. It hits within about `r + 4` of a tank centre.
-- `frag`: bouncing shell, bursts on contact or after 5 s. Core kills within `fragBlast + r`; 16 shards fly about 2.3 cells at random angles, no bounce, can hit you.
-- `rc`: 2.45 cells/s, 5 s, bounces. `moveX, moveY` give the absolute heading to turn towards (max 5 rad/s). Bursts on contact or timeout; kills within `rcBlast + r`, you included.
-- `mine`: arms after 0.7 s. An enemy within `mineDetect + r` is locked and pulled (`minePull`); it blows after 0.7 s or on contact, even if the target leaves. Kills within `mineBlast + r`, owner included. Bullets cannot set it off. Up to 2 per tank, lasting the round. A third mine removes your oldest; mines stay after their owner dies. Detection and blast go through walls, the pull does not.
+- `laser`: 0.6 s charge, then a beam along the angle held at the start: 20 cells, 8 bounces, can hit you. It hits within about `r + 4` of a tank centre.
+- `frag`: bouncing shell, bursts on contact or after 5 s. Core kills within `fragBlast + r`; 40 shards fly about 3 cells at random angles, 5 cells/s, no bounce, can hit you.
+- `rc`: 2.9 cells/s (faster than a tank, so running fails: shoot the motionless owner), 8 s, bounces. `moveX, moveY` give the absolute heading to turn towards (max 5.5 rad/s). Bursts on contact or timeout; kills within `rcBlast + r`, you included.
+- `mine`: arms after 0.7 s. An enemy within `mineDetect + r` is locked and pulled (`minePull`); it blows 0.75 s later. Only tanks still within `mineBlast + r` (same size as the detection zone) die, so a very fast retreat saves you. The owner is never hurt. Bullets cannot set it off. Up to 2 per tank, lasting the round. A third mine removes your oldest; mines stay after their owner dies. Detection and blast go through walls, the pull does not.
 
 In `view`: `mines` = `[{x, y, owner, mine, armed, locked, fuse, armIn}]`; `items` = `[{type, x, y}]`; `missiles` = `[{x, y, angle, speed, r, life, owner, mine}]`; every tank has `weapon` (`normal|laser|frag|rc|mine`), `laserCharge`, `mineBoost` (seconds left), `rc`, `frag`; every bullet has `kind` (`bullet|frag|shrapnel`), `noBounce` (vanishes on a wall).
 `api.items` (pixels, seconds): `mineBoost, mineSpeed, mineArm, mineDetect, minePull, mineFuse, mineBlast, mineMax, laserCharge, rcSpeed, rcLife, rcTurn, rcBlast, fragLife, fragBlast, shardCount, shardSpeed, shardLife`. `api.traceLaser({x, y, angle})` → `[{x, y}]`, start and corner points; test each segment with `segmentHits`.
@@ -1367,7 +1367,7 @@ In `view`: `mines` = `[{x, y, owner, mine, armed, locked, fuse, armIn}]`; `items
 - `mine: true` means yours. `locked` does not say who is targeted. `fuse` equals `mineFuse` until locked; `armIn` is the seconds left until the mine arms.
 - A bullet's `grace` is the immunity time left. Frag shards: radius 0.044 cell, `grace` 0.035. A frag shell hits a tank by the same test as a normal bullet.
 - The magazine reloads only after all 10 shots; rounds do not come back one by one. `endsIn` is `null` while the round is undecided. Tanks pass through each other.
-- A mine is never set off by its owner. An enemy touches an armed mine when its centre is within `r + 0.17 cell + 3`. Mines do not set each other off.
+- A mine is never set off by its owner. Mines do not set each other off.
 
 ## Round result (optional)
 Add `end({ me, winner, won, deaths })` next to `update`; `deaths` is `[{id, by}]`. To remember across rounds, declare variables outside `create`.
@@ -1386,7 +1386,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
     "Lấy mồi ngay (bạn)": "Equip pickup (you)", "Cấp mồi cho Bot": "Give pickup to bot", "Hủy mồi đang dùng": "Cancel active pickup", "Của bạn": "Yours", "Của Bot": "Bot’s", "Mìn từ trường": "Magnetic mine", "ĐẶT MÌN": "DROP", "TĂNG TỐC": "BOOST", "Súng nổ": "Frag",
     "TÊN LỬA": "MISSILE", "SÚNG NỔ": "FRAG", "NỔ RC!": "DET RC!", "NỔ!": "BOOM!",
     "MÌN": "MINE", "LÁI RC": "STEER RC", "BẤM 2 LẦN": "TAP TWICE", "NẠP 0.6S": "CHARGE 0.6S", "HỦY TIA": "CANCEL",
-    "Đang lái Tên lửa RC!": "Steering RC Missile!", "Đang tăng tốc 1.4×!": "Boosting 1.4×!",
+    "Đang lái Tên lửa RC!": "Steering RC Missile!", "Đang tăng tốc 1.85×!": "Boosting 1.85×!",
     "Xóa hết đạn": "Clear bullets", "Tắt hết Cheat": "Reset cheats", "TIẾP TỤC CHƠI": "RESUME", "Đóng": "Close",
     "⏸ Game đang tạm dừng": "⏸ Game paused", "Bất tử": "God mode", "Đạn vô hạn": "Infinite ammo",
     "Đóng băng Bot": "Freeze bots", "Bot bất tử": "Immortal bots", "Hiện đường đạn": "Show bullet paths",
@@ -1580,10 +1580,10 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           mine: { color: "#6366f1", icon: "🧲" },
         };
         const FRAG_LIFE = 5;            // Half of normal bullet life (10s)
-        const FRAG_SHARDS = 16;         // Dense radial shrapnel burst
+        const FRAG_SHARDS = 40;         // Dense radial shrapnel burst
         const LASER_CHARGE = 0.6;       // Immobilized while charging (Photon Gun method)
-        const LASER_MAX_BOUNCES = 4;
-        const SHARD_LIFE = 0.3, LASER_LEN = 11, RC_SPEED = 2.45, RC_LIFE = 5, RC_TURN = 5, RC_BLAST = 0.4, FRAG_BLAST = 0.38;
+        const LASER_MAX_BOUNCES = 8;
+        const SHARD_LIFE = 0.6, LASER_LEN = 20, RC_SPEED = 2.9, RC_LIFE = 8, RC_TURN = 5.5, RC_BLAST = 0.4, FRAG_BLAST = 0.38;
         let rngState = null; // seed lưu trong log ván để phát lại khớp
         const rnd = () => {
           let t = (rngState = (rngState + 0x6d2b79f5) | 0);
@@ -1595,7 +1595,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
         // Mồi mang màu của xe chủ
         const own = (id, alpha = 1) => (ft[id]?.color || "#64748b") + Math.round(255 * Math.max(0, Math.min(1, alpha))).toString(16).padStart(2, "0");
         // Mìn từ trường
-        const MINE_BOOST = 3, MINE_SPEED = 1.4, MINE_ARM = 0.7, MINE_DETECT = 1, MINE_PULL = 1.2, MINE_FUSE = 0.7, MINE_RADIUS = 0.9, MINE_MAX = 2;
+        const MINE_BOOST = 3, MINE_SPEED = 1.85, MINE_ARM = 0.7, MINE_DETECT = 1, MINE_PULL = 1.2, MINE_FUSE = 0.75, MINE_RADIUS = 1, MINE_MAX = 2;
         let mines = [];
         const placeMine = (t) => {
           t.mineBoost = 0;
@@ -2155,7 +2155,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             if (!tk.alive) continue;
             if (Ct(frag.x, frag.y, tk.x, tk.y) <= (coreR + tk.r) ** 2) ie(tk, frag.owner);
           }
-          const shardSpd = 7.6 * J,
+          const shardSpd = 5 * J,
             shardR = Math.max(2.0, 0.044 * J),
             off = rnd() * Math.PI * 2;
           for (let q = 0; q < FRAG_SHARDS; q++) {
@@ -2484,7 +2484,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
           const steeringRC = ne() && t0?.activeRC && t0.activeRC.alive;
           y.classList.toggle("rc-mode", !!steeringRC);
           if (joyHint) {
-            joyHint.textContent = steeringRC ? "Đang lái Tên lửa RC!" : t0?.mineBoost > 0 ? "Đang tăng tốc 1.4×!" : "Trong: Xoay • Ngoài: Chạy";
+            joyHint.textContent = steeringRC ? "Đang lái Tên lửa RC!" : t0?.mineBoost > 0 ? "Đang tăng tốc 1.85×!" : "Trong: Xoay • Ngoài: Chạy";
           }
           if (steeringRC) {
             p.classList.add("wpn-detonate");
@@ -2637,7 +2637,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               return {
                 mineBoost: MINE_BOOST, mineSpeed: MINE_SPEED, mineArm: MINE_ARM, mineDetect: MINE_DETECT * J, minePull: MINE_PULL * J, mineFuse: MINE_FUSE, mineBlast: MINE_RADIUS * J, mineMax: MINE_MAX, laserCharge: LASER_CHARGE,
                 rcSpeed: RC_SPEED * J, rcLife: RC_LIFE, rcTurn: RC_TURN, rcBlast: RC_BLAST * J,
-                fragLife: FRAG_LIFE, fragBlast: FRAG_BLAST * J, shardCount: FRAG_SHARDS, shardSpeed: 7.6 * J, shardLife: SHARD_LIFE,
+                fragLife: FRAG_LIFE, fragBlast: FRAG_BLAST * J, shardCount: FRAG_SHARDS, shardSpeed: 5 * J, shardLife: SHARD_LIFE,
               };
             },
             traceLaser: (t) => traceLaser(t.x, t.y, t.angle, LASER_LEN * J, LASER_MAX_BOUNCES),
@@ -2853,11 +2853,10 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                 const step = (MINE_PULL * J * (0.65 + 0.7 * (1 - d / reach)) * t) / d;
                 if (!Pt(u.x, u.y, dx * step, dy * step, u.r)) (u.x += dx * step), (u.y += dy * step);
               }
-              if (d <= u.r + 0.17 * J + 3) boom = true;
             }
             if (m.lock && (m.fuse -= t) <= 0) boom = true;
             if (boom) {
-              ft.filter((u) => u.alive && It(u.x - m.x, u.y - m.y) <= MINE_RADIUS * J + u.r).forEach((u) => ie(u, m.owner));
+              ft.filter((u) => u.alive && u.id !== m.owner && It(u.x - m.x, u.y - m.y) <= MINE_RADIUS * J + u.r).forEach((u) => ie(u, m.owner));
               m.flash = 0.3;
               k(160, 32, 0.34, "sawtooth", 0.18);
               playNoise(0.42, 0.3, 1200);
@@ -3323,8 +3322,9 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                 for (let n = 0; n < ft.length; n++) {
                   const r = ft[n];
                   if (r.alive && !(r.id === o.owner && o.grace > 0) && se(t, e, i, s, o.r, r)) {
-                    (o.alive = !1),
-                      "frag" === o.kind ? ((o.x = i), (o.y = s), detonateFrag(o)) : ie(r, o.owner);
+                    
+                      // không hủy đạn Frag trước: detonateFrag bỏ qua đạn đã hủy
+                      "frag" === o.kind ? ((o.x = i), (o.y = s), detonateFrag(o)) : ((o.alive = !1), ie(r, o.owner));
                     break;
                   }
                 }
@@ -3682,7 +3682,6 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               disc(R, m.lock ? own(m.owner, 0.2) : armed ? own(m.owner, 0.1) : "rgba(148,163,184,0.08)");
               ring(R, m.lock ? own(m.owner) : armed ? own(m.owner, 0.55) : "rgba(148,163,184,0.45)", armed ? 1.6 : 1.1, [5, 5], -T * 1.4);
               if (m.lock) ring(R * (1 - ((T * 2.8) % 1)) + 1, own(m.owner, 0.6), 2, []);
-              if (armed) ring(MINE_RADIUS * J, own(m.owner, 0.2), 1, []);
                             for (const u of ft) {
                 if (!m.lock || !u.alive || u.id === m.owner || It(u.x - m.x, u.y - m.y) > R + u.r) continue;
                 n.strokeStyle = own(m.owner, 0.85);
@@ -4392,10 +4391,24 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               traces.some(({ b, pts }) =>
                 pts.some((q, k) => k && path[k] && (!b.mine || k * e > b.grace) && t.segmentHits(pts[k - 1], q, path[k], t.hitRadius(me.r, b.r) * 1.1)),
               );
-            const rocket = missiles.find((m) => !m.mine && gap(m, me) < 3 * C),
-              trap = view.mines.find((m) => (!m.mine || m.locked) && gap(m, me) < I.mineDetect + 0.8 * C),
+            const rocket = missiles.find((m) => !m.mine && gap(m, me) < (me.weapon === "normal" ? 1.4 : 3) * C),
+              block = (() => {
+                // mìn địch chưa khóa nằm trên đường tới địch (4 ô đầu)
+                if (!foe.alive || me.rc || me.laserCharge > 0) return null;
+                const d = t.distanceMap(...t.cellOf(foe));
+                let cell = t.cellOf(me);
+                for (let k = 0; k < 4; k++) {
+                  cell = t.neighbors(...cell).sort((a, b) => d[a[0]][a[1]] - d[b[0]][b[1]])[0];
+                  if (!cell) break;
+                  const q = { x: (cell[1] + 0.5) * C, y: (cell[0] + 0.5) * C },
+                    hit = view.mines.find((m) => !m.mine && !m.locked && gap(m, q) < I.mineDetect);
+                  if (hit) return hit;
+                }
+                return null;
+              })(),
+              trap = view.mines.find((m) => m !== block && !m.mine && gap(m, me) < I.mineDetect + 0.8 * C),
               beam = foe.alive && foe.laserCharge > 0 ? t.traceLaser(foe) : null,
-              shell = bullets.find((b) => !b.mine && b.kind === "frag" && gap(b, me) < 2.8 * C && see(b, me));
+              shell = bullets.find((b) => !b.mine && b.kind === "frag" && gap(b, me) < 3.5 * C && see(b, me));
             if (me.laserCharge > 0 || me.rc) {
               const m = me.rc && missiles.find((q) => q.mine),
                 danger = shot(Array(37).fill(me)) || trap || rocket || (beam && along(beam, me, 1.6 * me.r)),
@@ -4409,6 +4422,11 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                   path = t.predictTank(me, act, 12, e),
                   end = path[12];
                 let score = shot(path) ? -1000 : 0;
+                const run = t.predictTank(me, act, Math.round(I.mineFuse / e), e),
+                  stuck = view.mines.some(
+                    (m) => !m.mine && !m.locked && run.some((q) => gap(q, m) <= I.mineDetect + me.r) && gap(run[run.length - 1], m) <= I.mineBlast + me.r + 3,
+                  );
+                if (stuck) score -= 500;
                 if (rocket) score += (10 * gap(end, rocket)) / C;
                 if (shell) score += see(shell, end) ? (8 * gap(end, shell)) / C : 40;
                 if (trap) score += (10 * gap(end, trap)) / C;
@@ -4420,6 +4438,18 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             const safe = (act) => (act.fire || !shot(t.predictTank(me, act, 12, e)) ? act : { ...base, fire: false });
             const chase = () => safe(go(head(me, next(me, foe))));
             const aim = (a) => (off(a) < 0.05 ? safe({ fire: true }) : safe(go(a, 0.2)));
+            if (foe.alive && foe.rc && me.weapon === "normal" && !me.rc && !me.frag && !(me.mineBoost > 0) && me.ammo > 0) {
+              // chủ tên lửa đang bất động: bắn hạ hoặc áp sát
+              const course = me.canFire ? t.traceBullet(t.muzzle(me), 1.2, e) : [];
+              if (along(course, foe, foe.r + 2) && !along(course, me, me.r + 3, 12)) return safe({ fire: true });
+              if (see(me, foe, 3)) return safe(go(head(me, foe), 0.2));
+              return block && block.armed ? { ...safe(go(head(me, next(me, block)))), bait: true } : chase();
+            }
+            // gỡ mìn chắn lối: chạm rìa vùng cho nó khóa, nhánh né ở trên sẽ rút ra
+            if (block && block.armed && !base.fire && !me.frag && !bullets.some((b) => !b.mine && gap(b, me) < 2.5 * C)) {
+              const act = go(head(me, next(me, block)));
+              if (!shot(t.predictTank(me, act, 24, e))) return { ...act, bait: true };
+            }
             if (me.laserCharge > 0) return {};
             if (me.rc) {
               const m = missiles.find((q) => q.mine);
@@ -4437,7 +4467,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
             }
             if (me.frag) {
               const f = bullets.find((b) => b.mine && b.kind === "frag");
-              const clear = f && (gap(f, me) > 2.5 * C || !see(f, me)),
+              const clear = f && (gap(f, me) > 3.2 * C || !see(f, me)),
                 lead = f && { x: foe.x + foe.vx * 0.15, y: foe.y + foe.vy * 0.15 },
                 boom = clear && gap(f, lead) < 1.7 * C && see(f, lead);
               if (boom) return { ...base, fire: true };
@@ -4447,7 +4477,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               // không còn cơ hội trúng: bỏ quả đạn ngay khi nổ an toàn
               if (!spot && clear) return { ...base, fire: true };
               const goal = spot || course[Math.min(18, course.length - 1)]; // hụt thì cũng lùi ra để sớm được nổ bỏ
-              if (gap(goal, me) > 2.5 * C || !see(goal, me)) return { ...safe({ ...base, fire: false }), fire: false };
+              if (gap(goal, me) > 3.2 * C || !see(goal, me)) return { ...safe({ ...base, fire: false }), fire: false };
               let best = {}, top = -Infinity;
               for (let k = -1; k < 16; k++) {
                 const act = k < 0 ? {} : go((k * Math.PI) / 8),
@@ -4470,7 +4500,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
               for (let k = -1; k < 36; k++) {
                 const a = k < 0 ? head(me, foe) : (k * Math.PI) / 18,
                   pts = t.traceBullet(t.muzzle({ x: me.x, y: me.y, r: me.r, angle: a }), 1.5, e),
-                  i = pts.findIndex((q) => gap(q, foe) < 0.9 * C && see(q, foe) && (gap(q, me) > 2.5 * C || !see(q, me)));
+                  i = pts.findIndex((q) => gap(q, foe) < 0.9 * C && see(q, foe) && (gap(q, me) > 3.2 * C || !see(q, me)));
                 if (i >= 0 && i * e + off(a) / 4.2 < top) (top = i * e + off(a) / 4.2), (best = a);
               }
               return best === null ? chase() : aim(best);
@@ -4490,7 +4520,9 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                 const score = hit - 0.4 * off(a);
                 if (hit >= 3 && score > top) (top = score), (best = a);
               }
-              return best === null ? chase() : aim(best);
+              if (best === null) return chase();
+              if (off(best) > 0.004) return safe(go(best, 0.2)); // tia dài: phải khớp góc hẳn
+              return along(t.traceLaser(me), me, me.r + 8, 1) ? chase() : safe({ fire: true });
             }
             const crate = items.filter((c) => steps(me, c) <= 8 && steps(me, c) <= steps(foe, c) + (steps(me, c) <= 2 ? 2 : 0)).sort((a, b) => steps(me, a) - steps(me, b))[0];
             if (crate && !base.fire) {
@@ -4721,11 +4753,24 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                 C = t.cellSize;
               if (!anchor || act.fire || Math.hypot(me.x - anchor.x, me.y - anchor.y) > 0.6 * C) (anchor = { x: me.x, y: me.y }), (still = 0);
               else if ((still += dt) > 4) (still = 0), (push = 1.2);
-              if (push <= 0 || !foe.alive || me.rc || me.laserCharge > 0) return act;
+              const guard = (a) => {
+                if (a.bait || me.rc) return { ...a, bait: undefined };
+                const path = t.predictTank(me, a, 18, e),
+                  enters = view.mines.some(
+                    (m) => !m.mine && !m.locked && Math.hypot(me.x - m.x, me.y - m.y) > t.items.mineDetect + me.r && path.some((q) => Math.hypot(q.x - m.x, q.y - m.y) <= t.items.mineDetect + me.r + 2),
+                  );
+                if (!enters) return a;
+                const chased = view.missiles.some((m) => !m.mine),
+                  run = t.predictTank(me, a, Math.round(t.items.mineFuse / e), e),
+                  end = run[run.length - 1],
+                  escapes = view.mines.every((m) => m.mine || Math.hypot(end.x - m.x, end.y - m.y) > t.items.mineBlast + me.r + 3);
+                return chased && escapes ? a : { ...a, moveX: 0, moveY: 0, reverse: false };
+              };
+              if (push <= 0 || !foe.alive || me.rc || me.laserCharge > 0) return guard(act);
               push -= dt;
               const d = t.distanceMap(...t.cellOf(foe)),
                 n = t.neighbors(...t.cellOf(me)).sort((p, q) => d[p[0]][p[1]] - d[q[0]][q[1]])[0];
-              if (!n) return act;
+              if (!n) return guard(act);
               const to = t.hasLineOfSight(me, foe, me.r) ? foe : { x: (n[1] + 0.5) * C, y: (n[0] + 0.5) * C },
                 a = Math.atan2(to.y - me.y, to.x - me.x),
                 move = { moveX: Math.cos(a), moveY: Math.sin(a) },
@@ -4733,7 +4778,7 @@ A bot that throws stands still for the round and the error shows in the Bot libr
                 danger = bullets.some((b) =>
                   t.traceBullet(b, 0.6, e).some((q, k, all) => k && path[k] && (!b.mine || k * e > b.grace) && t.segmentHits(all[k - 1], q, path[k], t.hitRadius(me.r, b.r))),
                 );
-              return danger ? act : move;
+              return guard(danger ? act : move);
             },
           };
         },
