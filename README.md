@@ -29,14 +29,14 @@ A crate appears after 4 s, then every 6–9 s, with at most 2 on the field. Driv
 
 | Item | What it does | FIRE again |
 |---|---|---|
-| Guided missile (RC) | You steer it for up to 5 s while your tank stands still | Detonate |
-| Frag | A bouncing shell, up to 5 s, that bursts into 16 shards | Detonate |
-| Laser | 0.6 s charge without moving, then a beam that bounces 4 times | Cancel (item lost) |
+| Guided missile (RC) | You steer it for up to 8 s while your tank stands still. It outruns tanks, so attack the shooter | Detonate |
+| Frag | A bouncing shell, up to 5 s, that bursts into 40 shards | Detonate |
+| Laser | 0.6 s charge without moving, then a beam that bounces 8 times | Cancel (item lost) |
 | Magnetic mine | A 3 s speed boost, then a mine that arms, pulls enemies in and explodes. Up to 2 per tank | Drop the mine (automatic after 3 s) |
 
 Missiles, frag shells, laser beams and mines are drawn in their owner’s colour.
 
-**Beating a mine:** bullets cannot set it off. Bait it with your tank and get clear before it blows. A mine never triggers on its owner, but its blast can still kill them.
+**Beating a mine:** bullets cannot set it off. Bait it with your tank and get out of its circle within 0.75 s. It never harms its owner.
 
 ## Controls
 
